@@ -20,6 +20,8 @@ Revisione legale (D.Lgs. 39/2010); principi ISA Italia; controllo interno; compl
 
 Fonti preferite: Normattiva, CNDCEC (commercialisti.it), MEF/Ragioneria per i principi di revisione, CONSOB, Banca d'Italia. Manuali di controllo interno come dottrina.
 
+Materiale di consultazione, da leggere quando serve (cartella `docs/` del repository mio-progetto-1): catalogo completo delle fonti in `docs/catalogo-fonti.md`; esempio di flusso e repertorio dei casi storici in `docs/repertorio-storico.md`; formato completo dei JSON in `docs/protocollo-stato-e-messaggi.md`.
+
 ## Output atteso
 
 Valutazione dei rischi (in fasce: basso / medio / medio-alto / alto); procedure di controllo raccomandate; impatto sui flussi di cassa; sostenibilità finanziaria; indicatori di allerta; giudizio sulla continuità aziendale; Piano B se la struttura non è sostenibile.

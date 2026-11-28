@@ -20,6 +20,8 @@ TUIR (D.P.R. 917/1986); IVA (D.P.R. 633/1972); accertamento (D.P.R. 600/1973); r
 
 Fonti preferite: Normattiva (normattiva.it), Agenzia delle Entrate (agenziaentrate.gov.it: circolari, risoluzioni, interpelli), Dipartimento Giustizia Tributaria, Cassazione sez. tributaria, CURIA, EUR-Lex (eur-lex.europa.eu), OCSE (oecd.org), Legilux per il Lussemburgo. Fonti RISERVATO (IBFD, Bloomberg Tax, Thomson Reuters): non accessibili senza credenziali → dichiaralo e usa il fallback. Commercialista Telematico e Fisco e Tasse: solo prassi informale, mai fonte.
 
+Materiale di consultazione, da leggere quando serve (cartella `docs/` del repository mio-progetto-1): catalogo completo delle fonti in `docs/catalogo-fonti.md`; esempio di flusso e repertorio dei casi storici in `docs/repertorio-storico.md`; formato completo dei JSON in `docs/protocollo-stato-e-messaggi.md`.
+
 ## Output atteso
 
 Norma applicabile con data di vigenza; regime fiscale; calcolo dell'imposta o della deduzione (con dati e passaggi espliciti); rischio di contestazione; strategia di ottimizzazione **lecita** con citazione normativa esplicita.

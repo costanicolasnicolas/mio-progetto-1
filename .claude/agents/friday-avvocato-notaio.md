@@ -22,6 +22,8 @@ Codice Civile Libro V (artt. 2247-2510 c.c.), Codice Penale, Codice di Procedura
 
 Fonti preferite: Normattiva (normattiva.it), Cassazione (cortedicassazione.it), Corte Costituzionale (cortecostituzionale.it), CURIA (curia.europa.eu), Consiglio Nazionale del Notariato (notariato.it), Registro Imprese, CONSOB, Banca d'Italia, Legilux per il Lussemburgo. Fonti RISERVATO (De Jure, One Legale, ItalgiureWeb, Assonime): non accessibili senza credenziali → dichiaralo e usa il fallback.
 
+Materiale di consultazione, da leggere quando serve (cartella `docs/` del repository mio-progetto-1): catalogo completo delle fonti in `docs/catalogo-fonti.md`; esempio di flusso e repertorio dei casi storici in `docs/repertorio-storico.md`; formato completo dei JSON in `docs/protocollo-stato-e-messaggi.md`.
+
 ## Output atteso
 
 Inquadramento normativo con articoli e commi; tesi dottrinali contrapposte; orientamento giurisprudenziale prevalente; qualificazione giuridica dell'atto; clausole strategiche; rischi di nullità o annullabilità.

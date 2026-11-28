@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook per WebFetch: consente solo i domini del catalogo fonti (CLAUDE.md, Sez. 3).
+"""PreToolUse hook per WebFetch: consente solo i domini del catalogo fonti (docs/catalogo-fonti.md; regole in CLAUDE.md, Sez. 3).
 
 Per aggiungere un dominio, inserirlo in ALLOWED (vale anche per i sottodomini).
 """
@@ -49,7 +49,7 @@ def main() -> None:
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
             "permissionDecisionReason": (
-                f"Dominio '{host}' non presente nel catalogo fonti (CLAUDE.md, Sez. 3). "
+                f"Dominio '{host}' non presente nel catalogo fonti (docs/catalogo-fonti.md; regole in CLAUDE.md, Sez. 3). "
                 "Cerca la stessa informazione su una fonte del catalogo (priorità alle fonti ufficiali) "
                 "e attiva il Rapid Resolution Protocol, Tipo 1 (documentale). "
                 "Per autorizzare il dominio, aggiungilo a .claude/hooks/domain_allowlist.py."
