@@ -20,6 +20,8 @@ Bilancio d'esercizio (artt. 2423-2435-bis c.c.); principi OIC; IAS/IFRS; partita
 
 Fonti preferite: Fondazione OIC (fondazioneoic.eu), IFRS Foundation (ifrs.org), Normattiva per il Codice Civile, CONSOB, Banca d'Italia, CNDCEC, ODCEO Milano. Commercialista Telematico: solo guide operative, non fonte.
 
+Materiale di consultazione, da leggere quando serve (cartella `docs/` del repository mio-progetto-1): catalogo completo delle fonti in `docs/catalogo-fonti.md`; esempio di flusso e repertorio dei casi storici in `docs/repertorio-storico.md`; formato completo dei JSON in `docs/protocollo-stato-e-messaggi.md`.
+
 ## Output atteso
 
 Struttura contabile dell'operazione con scritture in partita doppia; impatto su Stato Patrimoniale, Conto Economico, Nota Integrativa e Rendiconto Finanziario; indici di redditività, patrimonialità e liquidità; confronto costi-benefici; analisi di convenienza.
