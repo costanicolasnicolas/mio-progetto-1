@@ -23,6 +23,11 @@ ALLOWED = {
     "diritto.it", "ilsole24ore.com", "latribuna.it", "sistemapenale.it", "aptus.ai",
     "deloitte.com", "taxsummaries.pwc.com", "ogier.com", "philippoulaw.com", "costituzionesocieta.it",
     "onelegale.wolterskluwer.it", "dejure.it", "taxnews.bloombergtax.com", "thomsonreuters.com",
+    # Area Innovazione e Mercato (Sez. 13 CLAUDE.md): dati, tecnologia, stampa, community
+    "istat.it", "unioncamere.gov.it", "camcom.it", "mimit.gov.it", "agid.gov.it", "garanteprivacy.it",
+    "sec.gov", "arxiv.org", "github.com", "huggingface.co", "anthropic.com", "openai.com",
+    "openrouter.ai", "ycombinator.com", "producthunt.com", "techcrunch.com", "reuters.com",
+    "bloomberg.com", "ft.com", "wired.it", "corriere.it", "milanofinanza.it", "t.me",
     # Community (solo supporto, mai fonte di diritto)
     "fiscoetasse.com", "commercialistatelematico.com", "reddit.com", "linkedin.com", "taxdome.com",
 }
@@ -35,11 +40,18 @@ def allowed(host: str) -> bool:
     return any(host == d or host.endswith("." + d) for d in ALLOWED)
 
 
+# Specialisti dell'Area Innovazione: devono poter leggere tutto il web (Sez. 13 CLAUDE.md).
+# Se l'hook riceve il tipo di subagente, per loro non si applica la lista.
+AGENTI_LIBERI = {"stark-visionario", "homer-informatico", "jocasta-marketing"}
+
+
 def main() -> None:
     try:
         data = json.load(sys.stdin)
     except Exception:
         sys.exit(0)  # input non leggibile: non bloccare
+    if data.get("agent_type") in AGENTI_LIBERI:
+        sys.exit(0)
     url = (data.get("tool_input") or {}).get("url", "")
     host = urlparse(url).hostname or ""
     if not host or allowed(host):

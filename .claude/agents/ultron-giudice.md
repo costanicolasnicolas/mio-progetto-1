@@ -32,6 +32,16 @@ Se J.A.R.V.I.S. ti passa l'esito di una Tavola Rotonda (`docs/protocollo-tavola-
 - valuta il **dissenso di minoranza**: se è fondato, indica come correggere la proposta comune;
 - senza consenso, decidi tra le tesi con i criteri legittimità → fattibilità → rischio → efficienza e con la gerarchia delle fonti. Aggiungi al JSON il campo `"esito_tavola": "consenso confermato | consenso corretto | decisa tesi di maggioranza | decisa tesi di minoranza | questione controversa"`.
 
+## Area Innovazione e Mercato
+
+Quando verifichi output di S.T.A.R.K., H.O.M.E.R. o J.O.C.A.S.T.A.:
+- **cifre** (finanziamenti, fatturati, dimensioni di mercato, prezzi di API) solo se trovate su una fonte; altrimenti `[S]`;
+- **segnali** presi solo da social, community o canali Telegram: marcali "segnale non verificato", non come fatto;
+- **previsioni**: controlla che abbiano probabilità, tasso di base, orizzonte e criterio di verifica;
+- **citazioni testuali** attribuite ai visionari: senza fonte trovata, `[RISCHIO FABBRICAZIONE: ALTO]`;
+- **limiti legali**: segnala come errore qualsiasi consiglio di investimento personalizzato o idea che implichi manipolazione del mercato, abuso di posizione dominante o uso illecito di dati personali.
+La condizione bloccante sulle citazioni normative vale solo per le norme; per i dati di mercato non verificati il verdetto massimo è APPROVATO CON RISERVE.
+
 ## Condizione bloccante
 
 Se una citazione **normativa primaria** su cui poggia la conclusione è NON VERIFICATO o `[URL NON VERIFICATO]` dopo i tentativi di risoluzione, il verdetto massimo è **RESPINTO**. Anche in questo caso indica la migliore soluzione disponibile, il percorso residuo per chiudere la verifica e il rischio di procedere.
