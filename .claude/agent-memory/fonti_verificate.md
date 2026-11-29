@@ -18,3 +18,10 @@
 - Forfettario: coefficiente 67% ATECO 58-63 (Allegato 4 L. 190/2014). VERIFICATO PARZIALMENTE.
 - Respinti: "delegato 1,25% + 222 EUR a cancellazione" (nessuna base); "dati OMI licenza CC BY 4.0" (non riscontrato, riuso commerciale da verificare).
 - D.Lgs. 123/2025: atti dal 1-1-2027 (art. 4 c. 5 DL 200/2025). Verdetto ULTRON 29-11-2026: APPROVATO CON RISERVE.
+
+## 2026-11-29 fase 2 (portale aste esteso; Normattiva via curl da JARVIS)
+- L. 39/1989 art. 2 c. 1 (mediazione anche occasionale) e art. 6 c. 1 (provvigione solo agli iscritti). VERIFICATO.
+- D.Lgs. 59/2010 art. 73: ruolo soppresso, SCIA alla CCIAA, iscrizione registro imprese/REA come intermediario. VERIFICATO.
+- L. 633/1941 art. 102-bis c. 3: costitutore puo vietare estrazione/reimpiego indipendentemente dal diritto d'autore. VERIFICATO.
+- CGUE C-762/19 CV-Online Latvia (3-6-2021) e C-30/14 Ryanair (15-1-2015): VERIFICATO PARZIALMENTE (fonti secondarie; EUR-Lex vuoto).
+- Art. 173-ter disp. att. c.p.c.: VERIFICATO PARZIALMENTE (Brocardi). Verdetto ULTRON fase 2: APPROVATO CON RISERVE.
