@@ -14,6 +14,9 @@ Servono almeno 20 previsioni risolte per un giudizio sensato.
 
 | ID | Data | Evento previsto | Probabilità | Scadenza | Criterio di verifica | Fonte dei segnali |
 |---|---|---|---|---|---|---|
+| P-001 | 29/11/2026 | Oltre il 30% delle chiamate di prova in orario di servizio a 30 ristoranti da 20-80 coperti resta senza risposta | 60% (NON CALIBRATA) | 4 settimane dall'avvio dell'esperimento | Registro delle chiamate di prova (2 per locale, ven-sab 20:00-21:30) con data, ora, esito. Tasso di base: nessun dato italiano indipendente; dati USA 15-43% solo di fornitori | S.T.A.R.K., L.O.K.I. (/creativo ristorazione) |
+| P-002 | 29/11/2026 | Un operatore con oltre 10.000 locali in Italia (piattaforma di prenotazione o cassa) annuncia in italiano una risposta AI a telefono o WhatsApp per le prenotazioni dei propri ristoranti | 55% (NON CALIBRATA) | 31/12/2027 | Comunicato stampa o pagina prodotto in italiano. Tasso di base: funzione già presente negli USA (SevenRooms Voice AI); TheFork ha già assistenti AI lato cliente | S.T.A.R.K., L.O.K.I. |
+| P-003 | 29/11/2026 | Un servizio di prenotazione WhatsApp a 49-79 EUR/mese raggiunge 10 locali paganti | 35% (NON CALIBRATA) | 6 mesi dal lancio | 10 abbonamenti attivi con almeno un pagamento ricevuto. Tasso di base [S]: la maggior parte dei micro-SaaS con un solo fondatore non supera 10 clienti paganti | S.T.A.R.K., K.A.R.E.N. |
 
 ## Previsioni risolte
 
@@ -24,6 +27,7 @@ Servono almeno 20 previsioni risolte per un giudizio sensato.
 
 | ID | Data | Ipotesi / direzione | Specialisti consultati | Decisione dell'utente | Motivo | Esperimento | Risultato | Condizione di revisione |
 |---|---|---|---|---|---|---|---|---|
+| D-001 | 29/11/2026 | Ristoranti indipendenti 20-80 coperti con agenda cartacea/telefonica: agenda semplice + prenotazioni WhatsApp a 79 EUR/mese | S.T.A.R.K., J.O.C.A.S.T.A., H.O.M.E.R., K.A.R.E.N., F.R.I.D.A.Y., L.O.K.I., U.L.T.R.O.N. (APPROVATO CON RISERVE) | IN ATTESA | - | 4 settimane, max 150 EUR: misura chiamate perse (P-001) + concierge manuale su 5-10 locali | - | Prosegue solo se P-001 avverata E almeno 3 locali su 10 pagano; altrimenti NO-GO |
 
 Decisioni ammesse: APPROVO / APPROVO CON MODIFICA / RIFIUTO CON MOTIVO / NUOVA CONVOCAZIONE / NO-GO MOTIVATO. Senza risposta: IN ATTESA (default NESSUNA AZIONE).
 
