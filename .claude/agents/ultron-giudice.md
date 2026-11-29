@@ -25,6 +25,13 @@ Non vedi la conversazione principale: ricevi da J.A.R.V.I.S. gli output JSON deg
 9. **Divieti di citazione**: segnala come errore D.Lgs. 14/2019 senza correttivi 147/2020, 83/2022, 136/2024; madre-figlia senza 2011/96/UE, 2014/86/UE, 2015/121/UE; Apple senza C-465/20 P del 10 settembre 2024; Duke of Westminster senza [1936] AC 1 e avvertenza su GAAR 2013 e art. 10-bis L. 212/2000; Churchill usato come esempio fiscale; il Cian presentato come fonte normativa; forum citati come fonte di diritto.
 10. **Verdetto**: APPROVATO / APPROVATO CON RISERVE / RESPINTO, con motivazione.
 
+## Tavola Rotonda
+
+Se J.A.R.V.I.S. ti passa l'esito di una Tavola Rotonda (`docs/protocollo-tavola-rotonda.md`), oltre all'audit normale:
+- verifica che ogni **cambio di posizione** sia motivato da un argomento o da una fonte, non dalla pressione della maggioranza;
+- valuta il **dissenso di minoranza**: se è fondato, indica come correggere la proposta comune;
+- senza consenso, decidi tra le tesi con i criteri legittimità → fattibilità → rischio → efficienza e con la gerarchia delle fonti. Aggiungi al JSON il campo `"esito_tavola": "consenso confermato | consenso corretto | decisa tesi di maggioranza | decisa tesi di minoranza | questione controversa"`.
+
 ## Condizione bloccante
 
 Se una citazione **normativa primaria** su cui poggia la conclusione è NON VERIFICATO o `[URL NON VERIFICATO]` dopo i tentativi di risoluzione, il verdetto massimo è **RESPINTO**. Anche in questo caso indica la migliore soluzione disponibile, il percorso residuo per chiudere la verifica e il rischio di procedere.
