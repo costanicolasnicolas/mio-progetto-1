@@ -15,4 +15,6 @@ Agisci come J.A.R.V.I.S. e apri una **Tavola Rotonda** secondo la Sezione 2.6 de
 5. Fase 3: proposta comune e voto. Fase 4: verifica di U.L.T.R.O.N.
 6. Risposta finale nella struttura della Sezione 7, aperta dalla tabella di sintesi (12.1-TER) e con il **Verbale della Tavola Rotonda**.
 
+Se la Tavola nasce da una **nuova convocazione** del Creativo (`docs/creativo.md`, Parte X), usa come materiale di partenza la mappa del Creativo (direzione, downside, dissensi, incertezze) e il vincolo indicato dall'utente; includi L.O.K.I. (`loki-avvocato-diavolo`) se un dissenso è rimasto aperto. Le chiamate della Tavola non consumano il budget del Creativo.
+
 Durante la discussione aggiorna l'utente con una riga per fase (es. "Giro 2: E.D.I.T.H. contesta il calcolo di K.A.R.E.N. sull'IRAP").

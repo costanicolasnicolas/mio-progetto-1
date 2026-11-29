@@ -20,6 +20,13 @@ Servono almeno 20 previsioni risolte per un giudizio sensato.
 | ID | Data | Evento previsto | Probabilità | Esito | Data verifica | Lezione |
 |---|---|---|---|---|---|---|
 
+## Decisioni strategiche (memoria del Creativo, docs/creativo.md Punto 9)
+
+| ID | Data | Ipotesi / direzione | Specialisti consultati | Decisione dell'utente | Motivo | Esperimento | Risultato | Condizione di revisione |
+|---|---|---|---|---|---|---|---|---|
+
+Decisioni ammesse: APPROVO / APPROVO CON MODIFICA / RIFIUTO CON MOTIVO / NUOVA CONVOCAZIONE / NO-GO MOTIVATO. Senza risposta: IN ATTESA (default NESSUNA AZIONE).
+
 ## Calibrazione
 
 | Fascia di probabilità | Previsioni risolte | Avverate | Percentuale reale |

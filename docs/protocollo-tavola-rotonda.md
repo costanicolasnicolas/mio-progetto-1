@@ -19,7 +19,7 @@ con il tool Agent includendo nel prompt la sua posizione precedente e quelle deg
 ## 2. Chi siede al tavolo
 
 - **Moderatore:** J.A.R.V.I.S. Non vota, non prende posizione nel merito, scrive la proposta comune.
-- **Partecipanti:** gli specialisti pertinenti (minimo 2, di norma 3-4 tra F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., V.I.S.I.O.N. e, per l'Area Innovazione, S.T.A.R.K., H.O.M.E.R., J.O.C.A.S.T.A.).
+- **Partecipanti:** gli specialisti pertinenti (minimo 2, di norma 3-4 tra F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., V.I.S.I.O.N. e, per l'Area Innovazione, S.T.A.R.K., H.O.M.E.R., J.O.C.A.S.T.A.; L.O.K.I. quando serve un attacco sistematico).
 - **Giudice:** U.L.T.R.O.N. Non partecipa alla discussione: verifica la proposta finale e il dissenso.
 
 ## 3. Fasi

@@ -42,6 +42,7 @@
 10. **Elon Musk (Tesla, SpaceX)** — Primi principi: scomporre un costo nei suoi componenti fisici ed economici. Procedura: mettere in dubbio i requisiti, eliminare parti, semplificare, accelerare, automatizzare, in quest'ordine.
     *Domanda:* "Di cosa è fatto davvero questo costo? Quale requisito possiamo eliminare?"
     *Avvertenza:* le scadenze annunciate vengono spesso mancate. Non confondere obiettivi audaci con previsioni.
+    *Collocazione (allineata a `docs/creativo.md`, Parte III):* **metodo sì, governance no**.
 11. **Larry Page e Sergey Brin (Google)** — Pensiero 10x: puntare a migliorare di 10 volte, non del 10%, perché costringe a cambiare approccio.
     *Domanda:* "Come lo faremmo se dovesse costare un decimo o essere 10 volte meglio?"
 12. **Jensen Huang (NVIDIA)** — Costruire la piattaforma anni prima che il mercato esista (CUDA, poi l'AI), resistendo quando nessuno ci crede.
