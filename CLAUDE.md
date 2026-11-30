@@ -198,6 +198,8 @@ Catalogo completo per materia (A-G) con flag API / BROWSER / RISERVATO: in `docs
 
 ### 3.3 Regole di accesso e fallback
 
+**Banche dati MCP (catalogo, sezione H):** J.A.R.V.I.S. interroga **Legal Data Hunter** per prassi, sentenze e fonti estere e **TaxCompass** per i calcoli fiscali, e passa testi, URL e risultati agli specialisti nel messaggio di delega (i 5 agenti originali non hanno questi strumenti e non si modificano). Legal Data Hunter è **seconda fonte**: le norme si prendono da Normattiva ed EUR-Lex. I calcoli di TaxCompass sono orientamento e vanno verificati da E.D.I.T.H.
+
 Priorità 1: fonti ufficiali con API o accesso pubblico. Priorità 2: fonti con credenziali legittime, altrimenti fallback. Priorità 3: forum, solo supporto e segnalati come non ufficiali. Per ogni fonte inaccessibile si attiva il Rapid Resolution Protocol; non ci si ferma al primo fallimento. Mai inventare URL, numeri di sentenza o riferimenti.
 
 ---

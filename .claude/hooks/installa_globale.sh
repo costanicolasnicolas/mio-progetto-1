@@ -46,4 +46,11 @@ for ev, nuove in voci.items():
     h[ev] = vecchie + nuove
 json.dump(s, open(path, "w"), indent=2)
 PY
+# 3) Banche dati MCP del catalogo (sezione H): TaxCompass, gratuito e in sola lettura.
+#    Legal Data Hunter è un connettore claude.ai e non richiede installazione.
+CL="$(command -v claude || echo /opt/node22/bin/claude)"
+if [ -x "$CL" ] && ! "$CL" mcp get taxcompass >/dev/null 2>&1; then
+  "$CL" mcp add --transport http --scope user taxcompass https://api.taxcompass.it/mcp >/dev/null 2>&1 || true
+fi
+
 echo "Collegio installato: agenti collegati da $REPO, hook globali attivi."
