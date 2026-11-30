@@ -18,3 +18,12 @@
 - RESPINTA: attribuzione di 10.719 aperture / 29.097 chiusure al Rapporto 2026 — sono dati 2024 del Rapporto 2025.
 - Prezzi al 29/11/2026: fonio.ai 99 EUR/mese (Solo); Slang AI da 399 $/mese per sede; Claude Haiku 5.5 0,10/0,50 $ per MTok sotto 100k token di prompt — VERIFICATO.
 - No-show: Incrementoo 12,8% vs TheFork 1-10%: fonti di parte, metriche diverse; usare solo come ordine di grandezza.
+
+## 30/11/2026 — /creativo sicurezza urbana (verdetto U.L.T.R.O.N.: APPROVATO CON RISERVE)
+- Reg. UE 2024/1689 art. 50(1) (obbligo di informare che si interagisce con un'AI) — VERIFICATO (testo EUR-Lex via Legal Data Hunter); applicazione dal 2/8/2026 — PARZIALE (fonti secondarie concordi).
+- D.Lgs. 196/2003 art. 2-quinquies (consenso del minore a 14 anni) — VERIFICATO su Normattiva.
+- D.Lgs. 206/2005 art. 36 c.2 lett. a) e art. 33 c.2 lett. a) (nullità delle clausole che escludono la responsabilità per morte o danno alla persona) — VERIFICATO su Normattiva.
+- CGUE C-434/15 Elite Taxi, Grande Sezione 20/12/2017 — VERIFICATO (estremi).
+- Art. 658 c.p.; L. 207/2024 art. 1 cc. 390-391 (fringe benefit 1.000/2.000 EUR, 2025-2027) — PARZIALE (Normattiva troncata).
+- Commissione Stripe carte UE 1,5% + 0,25 EUR — NON VERIFICABILE sulla pagina ufficiale [S].
+- Palermo, sconto taxi 15% ore 20-6 (Balarm 17/3/2025) — VERIFICATO. Trento, buoni taxi 2026-28 — PARZIALE. Tea data breach (TechCrunch 26/7/2025) — VERIFICATO.
