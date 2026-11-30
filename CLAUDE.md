@@ -350,6 +350,7 @@ Altre skill grafiche installate in `.claude/skills/`, da usare solo quando la ri
 - **data-report** (da nexu-io/open-design) — report visivi con grafici a partire da dati (CSV, Excel, JSON o numeri forniti dall'utente). Mai inventare dati.
 - **deck-swiss-international** (da nexu-io/open-design) — presentazioni a slide in HTML.
 - **design-taste-frontend** (Taste Skill, da Leonxlnx/taste-skill) — solo per siti web o landing page.
+- **gsap-*** (skill ufficiali GSAP, da greensock/gsap-skills, licenza MIT; 8 skill: core, timeline, scrolltrigger, plugins, utils, performance, react, frameworks) — animazioni di siti web: effetti allo scroll, comparsa dei testi, sequenze e transizioni. Si usano insieme a design-taste-frontend, solo quando la richiesta chiede animazioni.
 
 Per tutte vale la FORMA delle preferenze dell'utente: testi in italiano e nessuna emoji, anche dove il modello della skill le prevede.
 
