@@ -20,26 +20,34 @@ La figlia li usa per tornare a casa in taxi di notte. **Nessuno la traccia**, a 
 5. Nessuna posizione viene conservata dopo la fine della corsa o dell'SOS (tempo di conservazione da definire nella DPIA).
 6. Al lancio il servizio è solo per maggiorenni (consiglio di F.R.I.D.A.Y.).
 
-## 3. Piani (credito in EUR, mai "corse illimitate")
+## 3. Piani: l'abbonamento è una quantità di crediti che si rinnova ogni mese
 
-| Piano | Prezzo/mese (IVA incl.) | Credito corse/mese | Margine nel caso peggiore [S] |
+Decisione dell'utente (30/11/2026): i crediti dell'abbonamento **si rinnovano a inizio mese e NON si accumulano**.
+1 credito = 1 EUR di corsa con taxi convenzionato.
+
+| Piano | Prezzo/mese (IVA incl.) | Crediti/mese | Margine stimato [S] (60% dei crediti usati) |
 |---|---|---|---|
-| Base | 6,99 | 3 EUR | circa +2,00 |
-| Famiglia | 9,99 | 5 EUR | circa +2,40 |
-| Notte | 19,99 | 13 EUR (circa una corsa notturna) | circa +2,50 |
+| Base | 9,99 | 5 | circa +4,24 |
+| Famiglia | 14,99 | 8 | circa +6,47 |
+| Notte | 29,99 | 20 | circa +11,13 |
+| Media (mix 30/50/20) | 16,49 | - | circa +6,74 |
 
-Calcolo: prezzo netto IVA 22%, meno commissione di pagamento web (circa 1,5% + 0,25 [S]), meno 0,35 di costi variabili, meno credito usato al 100%.
-Vendita dal sito web, non tramite l'app: si evita la commissione degli store (circa 15% [S]).
-Regole del credito: si accumula fino a 3 mesi e poi scade. La figlia può aggiungere credito suo.
+Calcolo: prezzo netto IVA 22%, meno commissione di pagamento web (circa 1,5% + 0,25 [S]), meno 0,35 di costi variabili, meno 0,20 per il pagamento al taxi, meno i crediti usati.
+Vendita dal sito web, non tramite l'app.
 
-## 4. Come si usa il credito: due opzioni da scegliere
+**Ricariche extra** (regali di parenti, mesi intensi): minimo 20 EUR, 1 credito = 1 EUR, **separate** dai crediti del piano e **non** azzerate a fine mese (durata da fissare con l'avvocato). Il regalo si fa al momento dell'acquisto, direttamente nel portafoglio della figlia. Nessun trasferimento tra utenti dopo l'acquisto.
 
-| | A. Tassisti convenzionati | B. Rimborso della corsa |
-|---|---|---|
-| Come funziona | La figlia mostra un codice, il radiotaxi partner incassa dalla piattaforma a fine mese | La figlia paga il taxi, carica la ricevuta e riceve il rimborso dal credito |
-| Pro | Esperienza fluida, nessun anticipo di soldi | Funziona in ogni città, senza accordi con i tassisti |
-| Contro | Servono accordi in ogni città | Anticipo di soldi, controllo delle ricevute |
-| Per il pilota | Solo se un radiotaxi accetta | **Più veloce da testare** |
+**Regole a tutela del genitore** (per ridurre le disdette e il rischio di clausole contestabili):
+1. La regola "i crediti del piano non si accumulano" è scritta in chiaro nella pagina di acquisto, non solo nelle condizioni.
+2. 5 giorni prima del rinnovo arriva un promemoria: "Restano X crediti, scadono il giorno Y".
+3. Cambio di piano (anche verso il basso) e disdetta in un clic.
+4. Si consumano prima i crediti del piano, poi quelli delle ricariche extra.
+
+## 4. Come si usa il credito
+
+Solo con **tassisti convenzionati**: la figlia mostra un codice, il radiotaxi partner incassa dalla piattaforma a fine mese.
+L'opzione "rimborso della ricevuta di un taxi qualsiasi" è **eliminata**: un taxi senza accordo esce dalla "rete limitata" (art. 3 lett. k, Dir. 2015/2366/UE, verificato su EUR-Lex il 30/11/2026) e avvicina i crediti alla moneta elettronica (art. 2 punto 2, Dir. 2009/110/CE, verificato).
+Conseguenza: il pilota parte da **una città con un radiotaxi convenzionato**.
 
 ## 5. Da far validare a un professionista PRIMA di incassare
 
@@ -78,7 +86,9 @@ Parole da NON usare: "sicura", "garantita", "protetta", "paura".
 3. Come torna di solito? A piedi, con i mezzi, con amici, in taxi?
 4. Le è mai capitato di pagarle il taxi o di mandarle soldi per tornare? Quanto, al mese?
 5. Cosa la preoccupa di più di quei rientri?
-6. Se ci fosse un abbonamento con credito taxi, quanto spenderebbe al mese? (Mostrare 6,99 / 9,99 / 19,99.)
+6. Se ci fosse un abbonamento con crediti taxi che si rinnovano ogni mese, quanto spenderebbe? (Mostrare 9,99 per 5 crediti / 14,99 per 8 / 29,99 per 20.)
+6-bis. Le va bene che i crediti non usati non passino al mese dopo, se riceve un promemoria prima della scadenza?
+6-ter. Comprerebbe ricariche extra da regalare a sua figlia (o a una nipote)?
 7. Le va bene NON vedere dove si trova sua figlia, ma solo quanto credito ha usato?
 8. Ne parlerebbe con lei prima di attivarlo?
 9. Cosa la farebbe disdire?
@@ -107,7 +117,8 @@ Parole da NON usare: "sicura", "garantita", "protetta", "paura".
 |---|---|
 | Visite alla landing | almeno 500 |
 | Preiscrizioni | almeno 2% (10 su 500) |
-| Genitori che sceglierebbero 9,99 o più | almeno 4 su 10 |
+| Genitori che sceglierebbero 14,99 o più | almeno 4 su 10 |
+| Genitori che accettano i crediti che non si accumulano | almeno 6 su 10 |
 | Figlie che installerebbero l'app con queste regole | almeno 6 su 10 |
 | Costo per preiscrizione dalla pubblicità | sotto 10 EUR [S] |
 
