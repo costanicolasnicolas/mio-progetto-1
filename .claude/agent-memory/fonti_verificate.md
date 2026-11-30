@@ -7,3 +7,14 @@
 - c.c. 563 riformato da L. 182/2025 art. 44 (terzi aventi causa salvi; successioni aperte dopo l'entrata in vigore); 796, 1022, 1024, 1025, 1026, 782.
 - Respinti: Nota II-bis lett. a) testo ante 2023; 'prima casa non applicabile alle donazioni'.
 - D.Lgs. 123/2025, Allegato 1, Nota I) c. 1 (vigente dal 7-8-2026, per atti dal 1-1-2027): riproduce lett. a) emigrato per lavoro (comune di nascita o di residenza/attivita "prima del trasferimento"), b), c) (c) include la nuda proprieta). Ipotecaria e catastale fisse 50 euro. Verdetto ULTRON 24-11-2026: APPROVATO CON RISERVE (mutuo e minimo 1.000 dal 2027 non verificati).
+
+## 29/11/2026 — verifiche di U.L.T.R.O.N. (sessione /creativo ristorazione)
+- Art. 1229 c.c. e art. 1341 c.2 c.c.: VERIFICATO (testo su Brocardi; Normattiva troncata).
+- D.Lgs. 196/2003 art. 130 commi 1-2: VERIFICATO (Normattiva).
+- Reg. UE 2024/1689 art. 50(1) e art. 113 (applicabile dal 2/8/2026): VERIFICATO PARZIALMENTE (fonte secondaria; EUR-Lex vuota al fetch).
+- Reg. UE 2026/1744 (Digital Omnibus AI, GUUE 24/7/2026): rinvio art. 50(2) al 2/12/2026 per sistemi già sul mercato — VERIFICATO PARZIALMENTE (fonti secondarie).
+- Termini WhatsApp Business "AI providers" (in vigore 15/1/2026): vietati i chatbot AI generici come funzione primaria; consentita l'AI accessoria di un'impresa — VERIFICATO PARZIALMENTE (TechCrunch 18/10/2025).
+- FIPE Rapporto 2026: 324.436 imprese (dato 2025) — VERIFICATO.
+- RESPINTA: attribuzione di 10.719 aperture / 29.097 chiusure al Rapporto 2026 — sono dati 2024 del Rapporto 2025.
+- Prezzi al 29/11/2026: fonio.ai 99 EUR/mese (Solo); Slang AI da 399 $/mese per sede; Claude Haiku 5.5 0,10/0,50 $ per MTok sotto 100k token di prompt — VERIFICATO.
+- No-show: Incrementoo 12,8% vs TheFork 1-10%: fonti di parte, metriche diverse; usare solo come ordine di grandezza.

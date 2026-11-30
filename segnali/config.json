@@ -1,0 +1,30 @@
+{
+  "_nota": "Fonti e parole chiave del radar. Modificabili a mano: peso più alto = più importanza.",
+  "ore_finestra": 36,
+  "max_mondo": 10,
+  "max_italia": 4,
+  "fonti": [
+    {"nome": "Hacker News (prima pagina)", "url": "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=50", "tipo": "hn", "area": "mondo", "peso": 2},
+    {"nome": "Hacker News (lanci di startup)", "url": "https://hnrss.org/launches", "tipo": "rss", "area": "mondo", "peso": 3},
+    {"nome": "Product Hunt", "url": "https://www.producthunt.com/feed", "tipo": "rss", "area": "mondo", "peso": 3},
+    {"nome": "TechCrunch AI", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "tipo": "rss", "area": "mondo", "peso": 3},
+    {"nome": "The Verge AI", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", "tipo": "rss", "area": "mondo", "peso": 2},
+    {"nome": "OpenAI News", "url": "https://openai.com/news/rss.xml", "tipo": "rss", "area": "mondo", "peso": 3},
+    {"nome": "Google AI Blog", "url": "https://blog.google/technology/ai/rss/", "tipo": "rss", "area": "mondo", "peso": 3},
+    {"nome": "arXiv cs.AI (ricerca)", "url": "https://export.arxiv.org/api/query?search_query=cat:cs.AI&sortBy=submittedDate&max_results=30", "tipo": "rss", "area": "mondo", "peso": 1},
+    {"nome": "Il Sole 24 Ore Tecnologia", "url": "https://www.ilsole24ore.com/rss/tecnologia.xml", "tipo": "rss", "area": "italia", "peso": 2},
+    {"nome": "Wired Italia", "url": "https://www.wired.it/feed/rss", "tipo": "rss", "area": "italia", "peso": 2},
+    {"nome": "StartupBusiness", "url": "https://www.startupbusiness.it/feed/", "tipo": "rss", "area": "italia", "peso": 3},
+    {"nome": "EconomyUp", "url": "https://www.economyup.it/feed/", "tipo": "rss", "area": "italia", "peso": 3},
+    {"nome": "AI4Business", "url": "https://www.ai4business.it/feed/", "tipo": "rss", "area": "italia", "peso": 3}
+  ],
+  "parole_chiave": {
+    "agent": 3, "agente": 3, "agentic": 3, "llm": 2, "claude": 2, "anthropic": 2, "openai": 2, "gpt": 1, "gemini": 1,
+    "startup": 2, "raises": 3, "raised": 3, "funding": 3, "seed": 3, "series a": 3, "series b": 2, "round": 2, "finanziamento": 3, "investimento": 2,
+    "launch": 2, "launches": 2, "lancia": 2, "show hn": 2, "launch hn": 3, "saas": 2, "no-code": 2, "automation": 3, "automazione": 3, "workflow": 2,
+    "small business": 3, "smb": 3, "pmi": 3, "restaurant": 3, "ristorant": 3, "ristorazione": 3, "hospitality": 2, "turismo": 2, "tourism": 2,
+    "tax": 3, "fisco": 3, "fiscale": 2, "accounting": 3, "commercialist": 3, "invoice": 2, "fattur": 2, "legal": 2, "lawyer": 2,
+    "whatsapp": 3, "voice": 2, "booking": 2, "prenotazion": 2, "e-commerce": 2, "ecommerce": 2, "real estate": 2, "immobiliare": 2,
+    "europe": 1, "italy": 3, "italia": 2, "regulation": 1, "ai act": 2
+  }
+}

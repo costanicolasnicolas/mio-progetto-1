@@ -9,5 +9,16 @@
   "fonti_consultate": [],
   "protocolli_attivati": [],
   "hook_eseguiti": [],
-  "casi_storici_richiamati": []
+  "casi_storici_richiamati": [],
+  "tavola_rotonda": {
+    "attiva": false,
+    "titolo": "",
+    "partecipanti": [],
+    "posizioni_iniziali": [],
+    "giri": [],
+    "proposta_comune": "",
+    "voti": [],
+    "consenso": false,
+    "dissenso_residuo": []
+  }
 }

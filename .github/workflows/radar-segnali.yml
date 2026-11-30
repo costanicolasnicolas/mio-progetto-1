@@ -1,0 +1,33 @@
+# Radar segnali: ogni mattina raccoglie notizie su AI, startup e tendenze (USA e Italia),
+# salva il riepilogo in segnali/AAAA/MM/ e lo invia su Telegram. Nessun token Claude.
+name: Radar segnali
+on:
+  schedule:
+    - cron: "47 5 * * *"   # 05:47 UTC = 06:47 in Italia (ora solare), 07:47 in ora legale
+  workflow_dispatch: {}     # avvio manuale dalla scheda Actions
+permissions:
+  contents: write
+concurrency:
+  group: radar-segnali
+  cancel-in-progress: false
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Raccogli i segnali
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 segnali/raccogli.py
+      - name: Salva il riepilogo nel repository
+        run: |
+          git config user.name "radar-segnali"
+          git config user.email "radar-segnali@users.noreply.github.com"
+          git add segnali/
+          git diff --cached --quiet || git commit -m "Radar segnali $(date -u +%Y-%m-%d)"
+          git push
