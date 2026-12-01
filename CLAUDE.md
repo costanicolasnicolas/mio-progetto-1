@@ -351,6 +351,7 @@ Altre skill grafiche installate in `.claude/skills/`, da usare solo quando la ri
 - **deck-swiss-international** (da nexu-io/open-design) — presentazioni a slide in HTML.
 - **design-taste-frontend** (Taste Skill, da Leonxlnx/taste-skill) — solo per siti web o landing page.
 - **gsap-*** (skill ufficiali GSAP, da greensock/gsap-skills, licenza MIT; 8 skill: core, timeline, scrolltrigger, plugins, utils, performance, react, frameworks) — animazioni di siti web: effetti allo scroll, comparsa dei testi, sequenze e transizioni. Si usano insieme a design-taste-frontend, solo quando la richiesta chiede animazioni.
+- **motion-design** (skill ufficiale LottieFiles, da lottiefiles/motion-design-skill, licenza MIT) — principi di animazione: tempi, curve, coreografia, personalità del movimento. Guida le scelte di GSAP, CSS e Lottie. Non crea file Lottie da sola: per esportare MP4, GIF o Lottie rimanda al servizio esterno Creator MCP di LottieFiles, che richiede un account dell'utente e si collega solo su sua richiesta.
 
 Per tutte vale la FORMA delle preferenze dell'utente: testi in italiano e nessuna emoji, anche dove il modello della skill le prevede.
 
