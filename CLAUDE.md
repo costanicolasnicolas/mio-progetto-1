@@ -320,6 +320,10 @@ cd /home/user/ricerche && claude -p "/hyperresearch <domanda>. Scrivi il report 
 
 Se la cartella o il comando mancano, J.A.R.V.I.S. li installa (`mkdir -p /home/user/ricerche && cd /home/user/ricerche && pip install "hyperresearch[crawl4ai]" && hyperresearch install`). A fine corsa legge `research/notes/final_report_*.md` lo fa verificare da U.L.T.R.O.N. sulle fonti ufficiali italiane, integra la risposta del Collegio e la consegna all'utente. Mai rispondere sì al login sui siti proposto da Hyperresearch. Questa regola non si applica alle richieste tecniche sul repository né agli ordini del panificio.
 
+### 12.0-BIS Siti forniti dall'utente (regola dell'utente, 01/12/2026)
+
+Quando l'utente incolla un URL da leggere o valutare, la pagina si apre in tutti i modi possibili con la skill **apri-sito** (`.claude/skills/apri-sito/`): WebFetch, browser headless, curl, varianti dell'URL, copie su altri siti. L'allowlist della Sezione 3 vale per le fonti della ricerca giuridica, non per le pagine che l'utente chiede di aprire. La risposta "non sono riuscito ad aprirlo" è vietata finché non sono falliti tutti i metodi; in quel caso si elencano i metodi provati con l'errore.
+
 1. **Livello** — determina il livello (di norma L2 in questo repository) e comunicalo in una riga.
 2. **Classificazione e sforzo** — materia primaria e secondarie; sforzo; numero di agenti coerente con 0.4.
 3. **Piano** — massimo 3 passaggi (L1-L2) o fasi (L3); parallelismo dove possibile.
