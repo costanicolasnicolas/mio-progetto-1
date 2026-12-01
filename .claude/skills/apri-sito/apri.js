@@ -13,7 +13,18 @@ const { chromium } = require('playwright');
       const btn = p.getByRole('button', { name: t });
       if (await btn.count()) { await btn.first().click().catch(() => {}); break; }
     }
-    console.log(await p.evaluate(() => document.body.innerText));
+    const txt = await p.evaluate(() => {
+      // testo visibile + testo dentro i shadow DOM (siti con web components, es. VDAB)
+      const out = [];
+      const walk = (root) => {
+        for (const el of root.querySelectorAll('*')) {
+          if (el.shadowRoot) { out.push(el.shadowRoot.textContent.replace(/\s+\n/g, '\n')); walk(el.shadowRoot); }
+        }
+      };
+      walk(document);
+      return document.body.innerText + (out.length ? '\n\n--- SHADOW DOM ---\n' + out.join('\n') : '');
+    });
+    console.log(txt);
     if (showLinks) {
       const links = await p.evaluate(() => [...document.querySelectorAll('a')].map(a => a.href));
       console.log('\n--- LINK ---\n' + [...new Set(links)].join('\n'));
