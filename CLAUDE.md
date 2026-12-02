@@ -150,7 +150,7 @@ J.A.R.V.I.S. chiude solo quando:
 Configurati in `.claude/settings.json`, script in `.claude/hooks/`:
 
 - **SubagentStart / SubagentStop** → `log_subagent.sh`: registra in `stato/log_subagenti.jsonl` quale specialista è partito e quando si è chiuso.
-- **PreToolUse su WebFetch** → `domain_allowlist.py`: blocca i domini fuori dal catalogo (Sezione 3, elenco completo in `docs/catalogo-fonti.md`) e restituisce il motivo al modello, che deve cercare una fonte alternativa del catalogo. Per aggiungere un dominio, modificare la lista nello script.
+- **PreToolUse su WebFetch** → `domain_allowlist.py`: non blocca mai; il catalogo (Sezione 3, `docs/catalogo-fonti.md`) è una PRIORITÀ, non un confine. Ogni link si apre, in particolare quelli inviati dall'utente. Solo per gli specialisti giuridici ed economici (F.R.I.D.A.Y., E.D.I.T.H., K.A.R.E.N., V.I.S.I.O.N., U.L.T.R.O.N.) un dominio fuori catalogo genera un promemoria: preferire le fonti del catalogo e marcare la fonte come non ufficiale.
 - **PostToolUseFailure su WebFetch/WebSearch** → `log_fetch_failure.sh`: registra il fallimento in `stato/log_fallimenti.jsonl`; J.A.R.V.I.S. attiva il fallback documentale (5.4, Tipo 1).
 - **Installazione globale** → `installa_globale.sh` (lanciato dallo script di avvio dell'ambiente): collega gli agenti in `~/.claude/agents` (collegamenti, non copie: una sola versione) e registra gli stessi hook in `~/.claude/settings.json`, così funzionano anche quando la sessione parte da `/home/user`. Quando la sessione è dentro il repository, gli hook globali tacciono e valgono quelli di progetto.
 

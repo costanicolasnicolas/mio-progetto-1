@@ -40,9 +40,14 @@ def allowed(host: str) -> bool:
     return any(host == d or host.endswith("." + d) for d in ALLOWED)
 
 
-# Specialisti dell'Area Innovazione: devono poter leggere tutto il web (Sez. 13 CLAUDE.md).
-# Se l'hook riceve il tipo di subagente, per loro non si applica la lista.
-AGENTI_LIBERI = {"stark-visionario", "homer-informatico", "jocasta-marketing"}
+# Scelta dell'utente (02/12/2026): il catalogo indica una PRIORITÀ, non un confine.
+# L'hook non blocca mai: qualunque link si apre. Solo per gli specialisti delle materie
+# giuridiche ed economiche, se il dominio è fuori catalogo, aggiunge un promemoria:
+# preferire le fonti del catalogo e marcare questa come non ufficiale.
+AGENTI_CON_PRIORITA = {
+    "friday-avvocato-notaio", "edith-fiscalista", "karen-economista",
+    "vision-revisore", "ultron-giudice",
+}
 
 
 def main() -> None:
@@ -50,7 +55,7 @@ def main() -> None:
         data = json.load(sys.stdin)
     except Exception:
         sys.exit(0)  # input non leggibile: non bloccare
-    if data.get("agent_type") in AGENTI_LIBERI:
+    if data.get("agent_type") not in AGENTI_CON_PRIORITA:
         sys.exit(0)
     url = (data.get("tool_input") or {}).get("url", "")
     host = urlparse(url).hostname or ""
@@ -59,12 +64,10 @@ def main() -> None:
     print(json.dumps({
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
-            "permissionDecision": "deny",
-            "permissionDecisionReason": (
-                f"Dominio '{host}' non presente nel catalogo fonti (docs/catalogo-fonti.md; regole in CLAUDE.md, Sez. 3). "
-                "Cerca la stessa informazione su una fonte del catalogo (priorità alle fonti ufficiali) "
-                "e attiva il Rapid Resolution Protocol, Tipo 1 (documentale). "
-                "Per autorizzare il dominio, aggiungilo a .claude/hooks/domain_allowlist.py."
+            "additionalContext": (
+                f"Dominio '{host}' fuori dal catalogo fonti (docs/catalogo-fonti.md, CLAUDE.md Sez. 3): "
+                "lettura consentita, ma per le materie giuridiche ed economiche dai priorità alle fonti "
+                "del catalogo e marca questa come fonte non ufficiale."
             ),
         }
     }))
