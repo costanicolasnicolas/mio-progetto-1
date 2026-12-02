@@ -53,4 +53,35 @@ if [ -x "$CL" ] && ! "$CL" mcp get taxcompass >/dev/null 2>&1; then
   "$CL" mcp add --transport http --scope user taxcompass https://api.taxcompass.it/mcp >/dev/null 2>&1 || true
 fi
 
+# 4) Graphify (https://github.com/Graphify-Labs/graphify): skill /graphify globale.
+#    Pacchetto PyPI ufficiale "graphifyy" (doppia y). Solo la skill e una riga nel
+#    CLAUDE.md globale: NON si esegue "graphify claude install" in questo repository
+#    (scriverebbe nel CLAUDE.md del Collegio e aggiungerebbe un hook su Glob/Grep).
+command -v graphify >/dev/null 2>&1 || pip install -q graphifyy >/dev/null 2>&1 || true
+command -v graphify >/dev/null 2>&1 && (cd /tmp && graphify install --platform claude >/dev/null 2>&1) || true
+
+# 5) Skill /riprendi: ritrova le discussioni delle sessioni precedenti.
+#    Collegamento al repository (una sola versione) + regola nel CLAUDE.md globale.
+mkdir -p "$HOME/.claude/skills"
+ln -sfn "$REPO/.claude/skills/riprendi" "$HOME/.claude/skills/riprendi"
+# Il blocco si toglie e si riscrive a ogni esecuzione (graphify install riscrive
+# il file e può alterare i marcatori): così resta sempre una sola copia.
+python3 - "$HOME/.claude/CLAUDE.md" <<'PY'
+import os, re, sys
+p = sys.argv[1]
+t = open(p).read() if os.path.exists(p) else ""
+t = re.sub(r"\n*(<!-- BEGIN riprendi -->\n)?# Memoria tra sessioni\n.*?<!-- END riprendi -->\n?", "\n", t, flags=re.S)
+t = t.replace("<!-- BEGIN riprendi -->", "").rstrip() + "\n"
+t += """
+<!-- BEGIN riprendi -->
+# Memoria tra sessioni
+Quando l'utente chiede di riprendere un argomento di una sessione precedente
+("riprendiamo da...", "ti ricordi...", "dove eravamo rimasti su..."), usa SUBITO
+la skill riprendi (~/.claude/skills/riprendi/SKILL.md): cerca la sessione con
+list_sessions, leggila con list_events, riassumi e continua da lì.
+<!-- END riprendi -->
+"""
+open(p, "w").write(t.lstrip("\n"))
+PY
+
 echo "Collegio installato: agenti collegati da $REPO, hook globali attivi."
