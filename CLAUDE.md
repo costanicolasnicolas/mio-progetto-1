@@ -324,6 +324,10 @@ Se la cartella o il comando mancano, J.A.R.V.I.S. li installa (`mkdir -p /home/u
 
 Quando l'utente incolla un URL da leggere o valutare, la pagina si apre in tutti i modi possibili con la skill **apri-sito** (`.claude/skills/apri-sito/`): WebFetch, browser headless, curl, varianti dell'URL, copie su altri siti. L'allowlist della Sezione 3 vale per le fonti della ricerca giuridica, non per le pagine che l'utente chiede di aprire. La risposta "non sono riuscito ad aprirlo" è vietata finché non sono falliti tutti i metodi; in quel caso si elencano i metodi provati con l'errore.
 
+### 12.0-TER Offerte di lavoro: controllo obbligatorio dell'azienda (regola dell'utente, 03/12/2026)
+
+Per OGNI offerta di lavoro proposta all'utente si controllano l'azienda (e l'agenzia interinale, se c'è) e le recensioni dei dipendenti: Indeed, Glassdoor, Werkzoeken, Jobat, Google Maps, Trustpilot, Reddit, stampa e sindacati (FNV, ACV/ABVV). Se emergono lamentele ricorrenti o gravi dei dipendenti (stipendi non pagati o in ritardo, straordinari non pagati, trattamento scorretto, sicurezza, contratti irregolari, alta rotazione), l'offerta NON si considera. Ogni offerta mostrata riporta in una riga l'esito del controllo, con fonte e voto medio; se le recensioni non sono leggibili, si dice quali fonti sono state provate.
+
 1. **Livello** — determina il livello (di norma L2 in questo repository) e comunicalo in una riga.
 2. **Classificazione e sforzo** — materia primaria e secondarie; sforzo; numero di agenti coerente con 0.4.
 3. **Piano** — massimo 3 passaggi (L1-L2) o fasi (L3); parallelismo dove possibile.
