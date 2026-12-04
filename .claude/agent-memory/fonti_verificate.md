@@ -18,3 +18,10 @@
 - RESPINTA: attribuzione di 10.719 aperture / 29.097 chiusure al Rapporto 2026 — sono dati 2024 del Rapporto 2025.
 - Prezzi al 29/11/2026: fonio.ai 99 EUR/mese (Solo); Slang AI da 399 $/mese per sede; Claude Haiku 5.5 0,10/0,50 $ per MTok sotto 100k token di prompt — VERIFICATO.
 - No-show: Incrementoo 12,8% vs TheFork 1-10%: fonti di parte, metriche diverse; usare solo come ordine di grandezza.
+
+## 04/12/2026 — rischi delle app create con AI (checklist in docs/checklist-lancio-app.md)
+- Netlify 104.500 $ (feb. 2024, DoS su sito statico, conto poi azzerato): VERIFICATO (forum Netlify, Gigazine).
+- CVE-2025-48757 Lovable/Supabase RLS, CVSS 9.3, 170 su 1.645 app: VERIFICATO (NVD).
+- Garante 18/07/2023, e-Campus, 75.000 EUR per SMS senza consenso (art. 130 Codice privacy): VERIFICATO (garanteprivacy.it doc 9939507).
+- D.Lgs. 82/2022 (EAA), operativo dal 28/06/2025, autorità AgID: VERIFICATO PARZIALMENTE; sanzioni 5.000-40.000 EUR e definizione microimpresa solo da fonte secondaria.
+- Milkie Way / Google Cloud 72.000 $: NON VERIFICATO in sessione.
