@@ -44,6 +44,10 @@ voci = {
 for ev, nuove in voci.items():
     vecchie = [e for e in h.get(ev, []) if "collegio-hook.sh" not in json.dumps(e)]
     h[ev] = vecchie + nuove
+# Finestra di contesto a 1M token (scelta dell'utente, 05/12/2026): il valore
+# predefinito "auto" compatta a ~367k anche sui modelli con 1M nativo.
+s["autoCompactWindow"] = 1000000
+s.setdefault("modelSettings", {}).setdefault("claude-opus-5-5", {})["autoCompactWindow"] = 1000000
 json.dump(s, open(path, "w"), indent=2)
 PY
 # 3) Banche dati MCP del catalogo (sezione H): TaxCompass, gratuito e in sola lettura.
