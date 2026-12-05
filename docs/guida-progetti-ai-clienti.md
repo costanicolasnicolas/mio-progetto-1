@@ -81,6 +81,22 @@ Da affrontare con il Collegio **sul caso concreto**, non in astratto. Tutti i ri
 | Manutenzione | Chi aggiorna documenti, menu, orari; frequenza dei test; tempi di intervento. | H.O.M.E.R. |
 | Fisco | Inquadramento di chi fattura lo sviluppo e trattamento dei costi API. | E.D.I.T.H. |
 
+### C.1 Vendere il risultato invece del software: attività riservate in Italia
+
+Contesto: tesi di J. Bek (Sequoia), "Services: The New Software" (sequoiacap.com/article/services-the-new-software, letta il 05/12/2026): "The next $1T company will be a software company masquerading as a services firm"; "For every dollar spent on software, six are spent on services" (dato **senza fonte** nell'articolo). Bek investe in alcune delle aziende che cita come esempio.
+
+In Italia i servizi più ricchi della lista sono spesso **riservati**. Analisi di F.R.I.D.A.Y. del 05/12/2026, **non validata da U.L.T.R.O.N.**: da riverificare su Normattiva prima di qualsiasi uso.
+
+| Servizio venduto "finito" | Riservato? | Norma | Stato verifica | Strada lecita per un'impresa non iscritta |
+|---|---|---|---|---|
+| Buste paga, adempimenti lavoro | Sì, con eccezioni | L. 12/1979, art. 1 | VERIFICATO PARZIALMENTE | Software al datore; CED con assistenza di un professionista abilitato; convenzione o STP con consulente del lavoro |
+| Ricerca e selezione del personale | Sì (autorizzazione + albo, sez. d) | D.Lgs. 276/2003, art. 4 | VERIFICATO PARZIALMENTE | Software all'azienda che seleziona da sé; partnership con agenzia autorizzata |
+| Contabilità e dichiarazioni | In parte | DPR 322/1998 art. 3; D.Lgs. 139/2005 | NON VERIFICATO | Preparare contabilità e bozze; invio e visto tramite intermediario abilitato (commercialista, CAF, STP) |
+| Contratti e consulenza legale | In parte (zona grigia) | L. 247/2012 art. 2; art. 348 c.p. | NON VERIFICATO | Modelli standard e software liberi; contratto su misura solo con revisione e firma di un avvocato |
+| Pratiche per conto terzi | In parte (licenza) | TULPS art. 115 | NON VERIFICATO | Agenzia d'affari con licenza; settori speciali con iscrizione propria |
+
+Regola pratica: **"AI + professionista iscritto che firma e risponde"** (STP, art. 10 L. 183/2011, NON VERIFICATO, o rete/convenzione), mai "AI al posto del professionista". Servizi senza riserva (contenuti, marketing, data entry, assistenza clienti) si possono vendere come risultato in proprio. Strutturazione societaria: richiede validazione umana prima dell'attuazione; verificare con professionista abilitato.
+
 ---
 
 ## Parte D — Le domande che il cliente ci farà (dobbiamo saper rispondere)
