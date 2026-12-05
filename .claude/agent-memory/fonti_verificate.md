@@ -18,3 +18,14 @@
 - RESPINTA: attribuzione di 10.719 aperture / 29.097 chiusure al Rapporto 2026 — sono dati 2024 del Rapporto 2025.
 - Prezzi al 29/11/2026: fonio.ai 99 EUR/mese (Solo); Slang AI da 399 $/mese per sede; Claude Haiku 5.5 0,10/0,50 $ per MTok sotto 100k token di prompt — VERIFICATO.
 - No-show: Incrementoo 12,8% vs TheFork 1-10%: fonti di parte, metriche diverse; usare solo come ordine di grandezza.
+
+## 2026-12-05 — Progetto "Confessionale dell'Esame" (verifiche U.L.T.R.O.N.)
+- VERIFICATO: Anthropic model deprecations (claude-3-5-sonnet ritirato 28/10/2025; claude-3-5-haiku ritirato 19/02/2026)
+- VERIFICATO: Vercel Terms sez. 4 — piano Hobby solo "personal or non-commercial use"
+- VERIFICATO: Stripe IT — carte SEE 1,5% + 0,25 EUR; Billing 0,7%
+- VERIFICATO: GDPR art. 14(1) e art. 21(1) (opposizione per 6.1.e e 6.1.f)
+- VERIFICATO: DSA artt. 6(1) e 16(1)
+- VERIFICATO: AI Act art. 50(1); art. 113 (applicazione 2/8/2026) solo su fonte secondaria
+- VERIFICATO (Brocardi, non Normattiva): art. 595 c.3 c.p.
+- VERIFICATO: UniCT circa 38.000 iscritti a.a. 2023/24 (Politiche di Ateneo 2024/25, p. 2)
+- RESPINTE (rischio fabbricazione): Cass. "Mevaluate" 2021; T-553/23 Latombe; CGUE C-5/08 Infopaq (citate a memoria, non riscontrate)
