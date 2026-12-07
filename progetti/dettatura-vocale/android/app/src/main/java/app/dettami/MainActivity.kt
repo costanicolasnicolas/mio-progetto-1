@@ -1,12 +1,197 @@
 package app.dettami
 
+import android.Manifest
 import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.widget.Button
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-class MainActivity : Activity() {
+class MainActivity : Activity(), DictationEngine.Listener {
+    private lateinit var prefs: Prefs
+    private val scope: CoroutineScope = MainScope()
+    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var permStatus: TextView
+    private lateinit var modelStatus: TextView
+    private lateinit var modelButton: Button
+    private lateinit var accStatus: TextView
+    private lateinit var testButton: Button
+    private lateinit var testResult: TextView
+    private var verifying = false
+
+    private val poll = object : Runnable {
+        override fun run() { refresh(); handler.postDelayed(this, 1000) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(TextView(this).apply { text = "Dettami\n" + WhisperNative.systemInfo() })
+        prefs = Prefs(this)
+        if (getSharedPreferences("dettami", MODE_PRIVATE).getString(Prefs.KEY_MODEL, null) == null) {
+            prefs.modelId = Models.defaultForDevice(this).id
+        }
+        val ui = Ui(this)
+        ui.title("Dettami")
+        ui.text("Dettatura in italiano sul dispositivo. L'audio non lascia mai il telefono.")
+
+        ui.section("1. Permessi")
+        permStatus = ui.text("")
+        ui.button("Concedi microfono e notifiche") { askPermissions() }
+
+        ui.section("2. Modello vocale")
+        val group = RadioGroup(this)
+        Models.ALL.forEach { m ->
+            group.addView(RadioButton(this).apply {
+                id = m.id.hashCode(); text = "${m.label} – ${m.sizeBytes / 1_000_000} MB"
+                isChecked = prefs.modelId == m.id
+            })
+        }
+        group.setOnCheckedChangeListener { _, checkedId ->
+            Models.ALL.firstOrNull { it.id.hashCode() == checkedId }?.let { prefs.modelId = it.id; refresh() }
+        }
+        ui.add(group)
+        modelStatus = ui.text("")
+        modelButton = ui.button("Scarica") { onModelButton() }
+        ui.text("Il download usa il gestore download di Android: l'app non ha accesso a Internet.", 13f)
+
+        ui.section("3. Accessibilità")
+        accStatus = ui.text("")
+        ui.button("Apri impostazioni accessibilità") {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        ui.text("Cerca \"Dettami\" tra le app installate e attivalo. Se è grigio: " +
+            "Impostazioni > App > Dettami > menu ⋮ > Consenti impostazioni con restrizioni.", 13f)
+
+        ui.section("Opzioni")
+        ui.switch("Correzione AI (filtro + Gemini Nano se disponibile)", prefs.aiCorrection) { prefs.aiCorrection = it }
+        ui.switch("Pallino sopra la tastiera", prefs.bubbleEnabled) { prefs.bubbleEnabled = it }
+        ui.switch("Notifica fissa con pulsante Registra", prefs.persistentNotification) {
+            prefs.persistentNotification = it
+            Notifications.update(this, DictationEngine.state)
+        }
+
+        ui.section("Prova")
+        testButton = ui.button("Inizia a dettare") { onTest() }
+        testResult = ui.text("", 16f)
+        ui.text("Massimo ${DictationEngine.MAX_SECONDS / 60} minuti per registrazione.", 13f)
+
+        ui.section("Altro")
+        ui.button("Diagnostica") { startActivity(Intent(this, DiagnosticsActivity::class.java)) }
+        ui.button("Ottimizzazione batteria (consigliato: Senza restrizioni)") {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.fromParts("package", packageName, null)))
+        }
+        ui.text("Motore: whisper.cpp (licenza MIT, © The ggml authors). Correzione: ML Kit GenAI.", 12f)
+
+        setContentView(ui.scroll)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        DictationEngine.addListener(this)
+        handler.post(poll)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        DictationEngine.removeListener(this)
+        handler.removeCallbacks(poll)
+    }
+
+    override fun onDestroy() { scope.cancel(); super.onDestroy() }
+
+    override fun onStateChanged(state: DictationEngine.State) {
+        testButton.text = when (state) {
+            DictationEngine.State.IDLE -> "Inizia a dettare"
+            DictationEngine.State.RECORDING -> "Ferma"
+            DictationEngine.State.TRANSCRIBING -> "Trascrivo…"
+        }
+        testButton.isEnabled = state != DictationEngine.State.TRANSCRIBING
+    }
+
+    private fun hasMic() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+    private fun hasNotif() = Build.VERSION.SDK_INT < 33 ||
+        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    private fun askPermissions() {
+        val list = mutableListOf(Manifest.permission.RECORD_AUDIO)
+        if (Build.VERSION.SDK_INT >= 33) list.add(Manifest.permission.POST_NOTIFICATIONS)
+        requestPermissions(list.toTypedArray(), 1)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        Notifications.update(this, DictationEngine.state)
+        refresh()
+    }
+
+    private fun refresh() {
+        permStatus.text = "Microfono: ${ok(hasMic())}   Notifiche: ${ok(hasNotif())}"
+        accStatus.text = "Servizio attivo: ${ok(DettamiAccessibilityService.instance != null)}"
+
+        val m = Models.byId(prefs.modelId)
+        val progress = Models.downloadProgress(this, m)
+        when {
+            Models.isInstalled(this, m) -> {
+                modelStatus.text = "Scaricato e verificato."
+                modelButton.text = "Elimina modello"; modelButton.isEnabled = true
+            }
+            verifying -> {
+                modelStatus.text = "Controllo integrità del file…"
+                modelButton.isEnabled = false
+            }
+            progress != null && progress.running -> {
+                val pct = if (progress.total > 0) progress.done * 100 / progress.total else 0
+                modelStatus.text = "Scaricamento: $pct% (${progress.done / 1_000_000} MB)"
+                modelButton.text = "In corso…"; modelButton.isEnabled = false
+            }
+            Models.file(this, m).length() == m.sizeBytes -> verify(m)
+            else -> {
+                modelStatus.text = if (progress?.failed == true) "Download non riuscito: riprova." else "Non scaricato."
+                modelButton.text = "Scarica (${m.sizeBytes / 1_000_000} MB, meglio con Wi-Fi)"
+                modelButton.isEnabled = true
+            }
+        }
+    }
+
+    private fun verify(m: WhisperModel) {
+        if (verifying) return
+        verifying = true
+        scope.launch {
+            val good = withContext(Dispatchers.IO) { Models.verify(this@MainActivity, m) }
+            verifying = false
+            modelStatus.text = if (good) "Scaricato e verificato." else "File corrotto, eliminato: riscarica."
+            refresh()
+        }
+    }
+
+    private fun onModelButton() {
+        val m = Models.byId(prefs.modelId)
+        if (Models.isInstalled(this, m)) Models.delete(this, m) else Models.startDownload(this, m)
+        refresh()
+    }
+
+    private fun onTest() {
+        if (!hasMic()) { askPermissions(); return }
+        if (DictationEngine.state == DictationEngine.State.IDLE) testResult.text = "Parla ora…"
+        DictationEngine.toggle(this) { outcome ->
+            testResult.text = when (outcome) {
+                is DictationEngine.Outcome.Text -> outcome.text
+                is DictationEngine.Outcome.Error -> outcome.message
+                DictationEngine.Outcome.Empty -> "Non ho sentito parole."
+            }
+        }
     }
 }

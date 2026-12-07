@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Dettami" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:colorAccent">#4B3FD4</item>
+    </style>
+</resources>
