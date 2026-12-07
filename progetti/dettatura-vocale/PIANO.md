@@ -57,3 +57,23 @@ Salvare e fare push a ogni passo che compila.
 
 ## Stime (non misurate)
 2,5-4 ore di lavoro. Utente: ~15-20 minuti per installare e dare i permessi su ciascun dispositivo.
+
+## Riassunto della discussione (perché queste scelte)
+- **Motivo del progetto:** l'utente non vuole più abbonamenti mensili per la dettatura.
+  Riferimenti studiati: Aqua Voice (Pro 8-12 $/mese, modello proprietario "Avalon" sui loro
+  server, pallino flottante con AccessibilityService) e Wispr Flow (Pro 12-15 $/mese,
+  gratis su Android solo temporaneamente). Entrambi mandano l'audio ai loro server.
+- **Niente reverse engineering:** si replicano le funzioni, non il codice; usate solo fonti
+  pubbliche. Nome, icona e colori propri.
+- **Pallino invece di tastiera vocale:** l'utente vuole tenere la tastiera Samsung; il pallino
+  è ciò che usano Aqua e Wispr.
+- **Tocco on/off:** richiesta esplicita dell'utente ("non lo devo tenere premuto").
+- **Whisper sul dispositivo:** gratis per sempre, nessun limite di parole, audio privato.
+  Scartate API cloud (Groq/OpenAI) perché a pagamento e contro l'obiettivo.
+- **whisperIME come base:** verificato su GitHub (MIT, attivo). Scartati WhisperBoard
+  (la versione nota è per iOS), Sayboard (Vosk, fermo dal 2025), whisper-to-input (usa server).
+- **Correzione AI:** unica funzione extra scelta dall'utente. Gemini Nano gratis e offline
+  sul S25; sul tablet solo il filtro. Gemini online scartato (gratuità non garantita).
+- **Funzioni escluse:** l'utente vuole solo l'essenziale; si aggiungono dopo, una alla volta.
+- **Quota:** piano Claude Pro con margine ampio; Opus 5.5 Medio; sessione nuova per
+  risparmiare contesto.
