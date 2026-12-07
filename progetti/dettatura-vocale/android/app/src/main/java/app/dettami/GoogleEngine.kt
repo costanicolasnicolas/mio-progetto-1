@@ -32,6 +32,9 @@ class GoogleEngine(
 
     /** Canale verso Google: l'audio lo registra Dettami (Android 13+), così vale il suo microfono in primo piano. */
     @Volatile private var currentOut: OutputStream? = null
+    private var currentRead: ParcelFileDescriptor? = null
+    /** Google ha dato un errore: si continua a registrare e allo stop trascrive Whisper. */
+    @Volatile private var failed = false
     private val useOwnAudio = Build.VERSION.SDK_INT >= 33
 
     /** Riceve l'audio registrato da Dettami e lo passa alla sessione di Google in corso. */
@@ -52,6 +55,11 @@ class GoogleEngine(
         try { out?.close() } catch (_: Throwable) {}
     }
 
+    private fun closeRead() {
+        try { currentRead?.close() } catch (_: Throwable) {}
+        currentRead = null
+    }
+
     fun start(): Boolean {
         if (!SpeechRecognizer.isRecognitionAvailable(context)) return false
         recognizer = createRecognizer() ?: return false
@@ -63,6 +71,7 @@ class GoogleEngine(
     /** Tocco di stop: chiede a Google di chiudere la frase in corso e restituire il risultato. */
     fun stop() {
         wantStop = true
+        if (failed) { pieces.clear(); lastPartial = ""; finish(null); return }  // tutto a Whisper, niente testo a metà
         closeOut()   // fine dell'audio: Google chiude la frase e restituisce il risultato
         try { recognizer?.stopListening() } catch (_: Throwable) { finish(null) }
         // rete di sicurezza: se Google non risponde entro 4 s, si consegna quello che c'è
@@ -101,11 +110,11 @@ class GoogleEngine(
         lastPartial = ""
         try {
             val i = intent()
-            var readSide: ParcelFileDescriptor? = null
             if (useOwnAudio) {
                 closeOut()
+                closeRead()
                 val pipe = ParcelFileDescriptor.createPipe()
-                readSide = pipe[0]
+                currentRead = pipe[0]
                 i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pipe[0])
                 i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
                 i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
@@ -113,7 +122,6 @@ class GoogleEngine(
                 currentOut = ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
             }
             recognizer?.startListening(i)
-            try { readSide?.close() } catch (_: Throwable) {}
         } catch (t: Throwable) {
             CrashLog.save(context, t); finish("Riconoscimento Google non avviato")
         }
@@ -130,6 +138,7 @@ class GoogleEngine(
     }
 
     private fun destroy() {
+        closeRead()
         try { recognizer?.destroy() } catch (_: Throwable) {}
         recognizer = null
     }
@@ -165,6 +174,14 @@ class GoogleEngine(
                 12, 13 -> "Lingua italiana offline non installata: Impostazioni > Gestione generale > " +
                     "Lingue > Riconoscimento vocale, oppure usa Whisper"
                 else -> "Errore del riconoscimento Google ($error)"
+            }
+            if (fatal != null && !wantStop && error != SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                // Google non va: si continua a registrare con Dettami, allo stop trascrive Whisper
+                CrashLog.save(context, IllegalStateException("Google errore $error: $fatal"))
+                failed = true
+                closeOut()
+                destroy()
+                return
             }
             if (wantStop || fatal != null || restarts > 200) { finish(fatal); return }
             // silenzio o nessuna parola: si riascolta finché l'utente non tocca stop
