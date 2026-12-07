@@ -1,0 +1,3 @@
+[submodule "progetti/dettatura-vocale/android/third_party/whisper.cpp"]
+	path = progetti/dettatura-vocale/android/third_party/whisper.cpp
+	url = https://github.com/ggml-org/whisper.cpp
