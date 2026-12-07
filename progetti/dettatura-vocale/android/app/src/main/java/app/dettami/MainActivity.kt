@@ -33,6 +33,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
     private lateinit var testResult: TextView
     private var verifying = false
     private var importing = false
+    private var engineGroupRef: RadioGroup? = null
 
     private val poll = object : Runnable {
         override fun run() { safe { refresh() }; handler.postDelayed(this, 1000) }
@@ -42,8 +43,11 @@ class MainActivity : Activity(), DictationEngine.Listener {
         super.onCreate(savedInstanceState)
         Trace.step(this, "App aperta")
         prefs = Prefs(this)
-        if (getSharedPreferences("dettami", MODE_PRIVATE).getString(Prefs.KEY_MODEL, null) == null) {
-            prefs.modelId = Models.defaultForDevice(this).id
+        val sp = getSharedPreferences("dettami", MODE_PRIVATE)
+        if (sp.getString(Prefs.KEY_MODEL, null) == null || !sp.getBoolean("migr_small", false)) {
+            // dalla 1.2.4 il modello predefinito è Small (veloce); il Turbo resta usabile finché Small non è scaricato
+            prefs.modelId = Models.SMALL.id
+            sp.edit().putBoolean("migr_small", true).apply()
         }
         val ui = Ui(this)
         ui.title("Dettami " + BuildConfig.VERSION_NAME)
@@ -86,6 +90,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
         engineGroup.setOnCheckedChangeListener { _, checkedId ->
             prefs.engine = if (checkedId == Prefs.ENGINE_WHISPER.hashCode()) Prefs.ENGINE_WHISPER else Prefs.ENGINE_GOOGLE
         }
+        engineGroupRef = engineGroup
         ui.add(engineGroup)
         ui.text("Con Google, se compare \"lingua non installata\": Impostazioni > Gestione generale > " +
             "Lingua > Riconoscimento vocale (o app Google) e scarica l'italiano offline.", 13f)
@@ -235,6 +240,10 @@ class MainActivity : Activity(), DictationEngine.Listener {
     }
 
     private fun refresh() {
+        engineGroupRef?.let { g ->
+            val want = prefs.engine.hashCode()
+            if (g.checkedRadioButtonId != want) g.check(want)
+        }
         permStatus.text = "Microfono: ${ok(hasMic())}   Notifiche: ${ok(hasNotif())}"
         accStatus.text = "Servizio attivo: ${ok(DettamiAccessibilityService.instance != null)}"
 
@@ -259,6 +268,13 @@ class MainActivity : Activity(), DictationEngine.Listener {
             }
             Models.file(this, m).length() == m.sizeBytes -> verify(m)
             else -> {
+                val fallback = Models.active(this)
+                if (fallback != null && fallback != m && progress?.failed != true) {
+                    modelStatus.text = "Non scaricato: intanto uso ${fallback.id}. Scaricalo per più velocità."
+                    modelButton.text = "Scarica (${m.sizeBytes / 1_000_000} MB, meglio con Wi-Fi)"
+                    modelButton.isEnabled = true
+                    return
+                }
                 modelStatus.text = if (progress?.failed == true) "Download non riuscito: ${progress.error}. Tocca Scarica per riprendere." else "Non scaricato."
                 modelButton.text = "Scarica (${m.sizeBytes / 1_000_000} MB, meglio con Wi-Fi)"
                 modelButton.isEnabled = true

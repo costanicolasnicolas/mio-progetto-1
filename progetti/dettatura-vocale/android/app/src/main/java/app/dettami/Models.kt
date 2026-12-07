@@ -26,26 +26,33 @@ data class WhisperModel(
 object Models {
     val LARGE_TURBO = WhisperModel(
         id = "large-v3-turbo-q5_0",
-        label = "Large v3 Turbo (consigliato su S25 Ultra)",
+        label = "Large v3 Turbo (più preciso, circa 5 volte più lento)",
         fileName = "ggml-large-v3-turbo-q5_0.bin",
         sizeBytes = 574_041_195L,
         sha256 = "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
     )
     val SMALL = WhisperModel(
         id = "small-q5_1",
-        label = "Small (consigliato su Tab S8 Ultra)",
+        label = "Small (veloce, consigliato)",
         fileName = "ggml-small-q5_1.bin",
         sizeBytes = 190_085_487L,
         sha256 = "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
     )
     val ALL = listOf(LARGE_TURBO, SMALL)
 
+    /** Modello da usare: quello scelto se scaricato, altrimenti qualunque modello già scaricato. */
+    fun active(context: Context): WhisperModel? {
+        val chosen = byId(Prefs(context).modelId)
+        if (isInstalled(context, chosen)) return chosen
+        return ALL.firstOrNull { isInstalled(context, it) }
+    }
+
     fun byId(id: String): WhisperModel = ALL.firstOrNull { it.id == id } ?: SMALL
 
     /** Tab S8 Ultra (SM-X90x) -> small; altri dispositivi con almeno 10 GB di RAM -> turbo. */
     fun defaultForDevice(context: Context? = null): WhisperModel {
         if (Build.MODEL.uppercase().startsWith("SM-X90")) return SMALL
-        if (Build.MODEL.uppercase().startsWith("SM-S938")) return LARGE_TURBO
+        if (context != null) return SMALL   // velocità prima di tutto: Small è circa 5 volte più veloce
         val ram = context?.let {
             val mi = ActivityManager.MemoryInfo()
             (it.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(mi)

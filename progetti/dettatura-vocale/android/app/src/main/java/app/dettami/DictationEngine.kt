@@ -61,8 +61,7 @@ object DictationEngine {
         val app = context.applicationContext
         appContext = app
         if (Prefs(app).engine == Prefs.ENGINE_GOOGLE) return startGoogle(app, onResult)
-        val model = Models.byId(Prefs(app).modelId)
-        if (!Models.isInstalled(app, model)) {
+        if (Models.active(app) == null) {
             onResult(Outcome.Error("Modello non scaricato: apri Dettami e scaricalo"))
             return false
         }
@@ -163,8 +162,10 @@ object DictationEngine {
             if (text == null) {
                 val speech = audio != null && audio.size > AudioRecorder.SAMPLE_RATE / 2 && rms(audio) >= 0.003f
                 lastMicLevel = if (audio == null) "nessun audio" else "livello audio %.4f".format(if (audio.isEmpty()) 0f else rms(audio))
-                if (speech && Models.isInstalled(app, Models.byId(Prefs(app).modelId))) {
-                    // Google non ha restituito niente ma l'audio c'è: lo trascrive Whisper
+                if (speech && Models.active(app) != null) {
+                    // Google non ha restituito niente ma l'audio c'è: su questo telefono Google non funziona.
+                    // Si passa a Whisper per sempre (si può rimettere Google nelle impostazioni).
+                    Prefs(app).engine = Prefs.ENGINE_WHISPER
                     setState(State.TRANSCRIBING)
                     scope.launch {
                         val o = try { process(app, audio!!) } catch (t: Throwable) { Outcome.Error("Errore: ${t.message}") }
@@ -337,7 +338,7 @@ object DictationEngine {
         (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 6)
 
     private suspend fun ensureModel(app: Context): Long? = modelMutex.withLock {
-        val model = Models.byId(Prefs(app).modelId)
+        val model = Models.active(app) ?: return@withLock null
         if (ctxPtr != 0L && loadedModelId == model.id) return@withLock ctxPtr
         if (ctxPtr != 0L) { WhisperNative.freeContext(ctxPtr); ctxPtr = 0L; loadedModelId = null }
         if (!Models.isInstalled(app, model)) return@withLock null
