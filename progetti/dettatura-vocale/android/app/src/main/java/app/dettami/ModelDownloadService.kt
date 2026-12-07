@@ -4,11 +4,8 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
-import android.os.IBinder
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
@@ -184,36 +181,3 @@ object ModelDownloader {
     const val NOTIFICATION_ID = ID
 }
 
-/** Tiene vivo il download in background quando Android lo permette; se rifiuta, si chiude subito senza danni. */
-class ModelDownloadService : Service() {
-    override fun onBind(intent: Intent?): IBinder? = null
-
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        try {
-            val m = Models.byId(intent?.getStringExtra(EXTRA_MODEL) ?: "")
-            val ok = try {
-                startForeground(
-                    ModelDownloader.NOTIFICATION_ID,
-                    ModelDownloader.buildProgress(this, m, 0, "Avvio…"),
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-                )
-                true
-            } catch (t: Throwable) {
-                CrashLog.save(this, t); false
-            }
-            if (!ok) { stopSelf(); return START_NOT_STICKY }
-            ModelDownloader.start(this, m) {
-                try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Throwable) {}
-                stopSelf()
-            }
-        } catch (t: Throwable) {
-            CrashLog.save(this, t)
-            stopSelf()
-        }
-        return START_NOT_STICKY
-    }
-
-    companion object {
-        const val EXTRA_MODEL = "model"
-    }
-}

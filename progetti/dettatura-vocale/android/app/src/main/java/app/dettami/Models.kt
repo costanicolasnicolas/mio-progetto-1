@@ -67,19 +67,12 @@ object Models {
     private fun verifiedMarker(context: Context, m: WhisperModel) =
         File(context.filesDir, "verified-${m.id}")
 
-    /** Avvia il download. Il download parte comunque; il servizio in primo piano è solo un aiuto. */
+    /**
+     * Avvia il download dentro l'app (nessun servizio in primo piano: su Android 17 il rifiuto del
+     * primo piano faceva chiudere l'app). Tenere Dettami aperta finché finisce.
+     */
     fun startDownload(context: Context, m: WhisperModel): Long {
         verifiedMarker(context, m).delete()
-        try {
-            context.startForegroundService(
-                android.content.Intent(context, ModelDownloadService::class.java)
-                    .putExtra(ModelDownloadService.EXTRA_MODEL, m.id)
-            )
-        } catch (t: Throwable) {
-            CrashLog.save(context, t)
-        }
-        // se il servizio non è partito o è stato rifiutato, il download parte da qui
-        // (start() non fa nulla se è già in corso)
         ModelDownloader.start(context, m)
         return 1
     }

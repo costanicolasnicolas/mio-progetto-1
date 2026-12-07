@@ -45,7 +45,9 @@ class RecordingService : Service() {
 
         /** True se il servizio è stato avviato (beginRecording arriverà da lui). */
         fun begin(context: Context): Boolean = try {
-            context.startForegroundService(Intent(context, RecordingService::class.java))
+            // startService (non startForegroundService): se poi Android rifiuta il primo piano,
+            // il servizio si chiude senza che il sistema chiuda l'app.
+            context.startService(Intent(context, RecordingService::class.java))
             true
         } catch (e: Exception) {
             false

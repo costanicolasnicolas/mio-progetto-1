@@ -74,7 +74,8 @@ class MainActivity : Activity(), DictationEngine.Listener {
         ui.add(group)
         modelStatus = ui.text("")
         modelButton = ui.button("Scarica") { safe { onModelButton() } }
-        ui.text("Internet si usa solo per questo download. Se si interrompe, riprende da dove era arrivato.", 13f)
+        ui.text("Tieni Dettami aperta durante il download (lo schermo resta acceso da solo). " +
+            "Internet si usa solo per questo. Se si interrompe, ritocca Scarica: riprende da dove era arrivato.", 13f)
 
         ui.section("3. Accessibilità")
         accStatus = ui.text("")
@@ -161,6 +162,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
 
         val m = Models.byId(prefs.modelId)
         val progress = Models.downloadProgress(this, m)
+        if (progress?.running != true) clearKeepScreenOn()
         when {
             Models.isInstalled(this, m) -> {
                 modelStatus.text = "Scaricato e verificato."
@@ -171,6 +173,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
                 modelButton.isEnabled = false
             }
             progress != null && progress.running -> {
+                window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 val pct = if (progress.total > 0) progress.done * 100 / progress.total else 0
                 modelStatus.text = "Scaricamento: $pct% (${progress.done / 1_000_000} MB)"
                 modelButton.text = "In corso…"; modelButton.isEnabled = false
@@ -183,6 +186,9 @@ class MainActivity : Activity(), DictationEngine.Listener {
             }
         }
     }
+
+    private fun clearKeepScreenOn() =
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
     private fun verify(m: WhisperModel) {
         if (verifying) return
