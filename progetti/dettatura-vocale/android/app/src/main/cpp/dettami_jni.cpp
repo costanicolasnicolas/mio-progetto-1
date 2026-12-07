@@ -64,7 +64,7 @@ Java_app_dettami_WhisperNative_transcribe(JNIEnv *env, jobject, jlong ptr, jfloa
     if (n < 30 * 16000) {
         int ctx_len = (int) ((int64_t) n * 50 / 16000) + 128;
         ctx_len = ((ctx_len + 63) / 64) * 64;
-        params.audio_ctx = ctx_len < 1500 ? ctx_len : 0;
+        (void) ctx_len;  // riduzione del contesto disattivata: peggiorava la precisione sul parlato reale
     }
     params.single_segment = false;
     params.suppress_blank = true;

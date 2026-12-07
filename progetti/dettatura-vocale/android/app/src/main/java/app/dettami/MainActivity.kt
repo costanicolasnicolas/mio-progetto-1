@@ -73,7 +73,24 @@ class MainActivity : Activity(), DictationEngine.Listener {
         permStatus = ui.text("")
         ui.button("Concedi microfono e notifiche") { askPermissions() }
 
-        ui.section("2. Modello vocale")
+        ui.section("2. Motore di trascrizione")
+        val engineGroup = RadioGroup(this)
+        listOf(
+            Prefs.ENGINE_GOOGLE to "Google sul telefono – veloce (1-2 s), offline, nessun download",
+            Prefs.ENGINE_WHISPER to "Whisper – usa il modello qui sotto, più lento",
+        ).forEach { (id, label) ->
+            engineGroup.addView(RadioButton(this).apply {
+                this.id = id.hashCode(); text = label; isChecked = prefs.engine == id
+            })
+        }
+        engineGroup.setOnCheckedChangeListener { _, checkedId ->
+            prefs.engine = if (checkedId == Prefs.ENGINE_WHISPER.hashCode()) Prefs.ENGINE_WHISPER else Prefs.ENGINE_GOOGLE
+        }
+        ui.add(engineGroup)
+        ui.text("Con Google, se compare \"lingua non installata\": Impostazioni > Gestione generale > " +
+            "Lingua > Riconoscimento vocale (o app Google) e scarica l'italiano offline.", 13f)
+
+        ui.section("Modello Whisper (solo se usi Whisper)")
         val group = RadioGroup(this)
         Models.ALL.forEach { m ->
             group.addView(RadioButton(this).apply {

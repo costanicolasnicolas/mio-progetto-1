@@ -1,0 +1,133 @@
+package app.dettami
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+
+/**
+ * Motore veloce: riconoscimento vocale di Google sul dispositivo (offline, nessun server).
+ * Registra a sessioni consecutive: quando Google chiude una frase, se l'utente non ha ancora
+ * toccato "stop", si riparte subito e il testo si accumula. Va usato dal thread principale.
+ */
+class GoogleEngine(
+    private val context: Context,
+    private val onFinished: (text: String?, error: String?) -> Unit,
+) {
+    private val main = Handler(Looper.getMainLooper())
+    private var recognizer: SpeechRecognizer? = null
+    private val pieces = mutableListOf<String>()
+    private var lastPartial = ""
+    @Volatile private var wantStop = false
+    private var finished = false
+    private var restarts = 0
+
+    fun start(): Boolean {
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) return false
+        recognizer = createRecognizer() ?: return false
+        recognizer?.setRecognitionListener(listener)
+        listen()
+        return true
+    }
+
+    /** Tocco di stop: chiede a Google di chiudere la frase in corso e restituire il risultato. */
+    fun stop() {
+        wantStop = true
+        try { recognizer?.stopListening() } catch (_: Throwable) { finish(null) }
+        // rete di sicurezza: se Google non risponde entro 4 s, si consegna quello che c'è
+        main.postDelayed({ finish(null) }, 4000)
+    }
+
+    fun cancel() {
+        wantStop = true; finished = true
+        destroy()
+    }
+
+    private fun createRecognizer(): SpeechRecognizer? = try {
+        if (Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context))
+            SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
+        else SpeechRecognizer.createSpeechRecognizer(context)
+    } catch (t: Throwable) {
+        CrashLog.save(context, t); null
+    }
+
+    private fun intent() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT")
+        putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+        putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4000)
+        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 3000)
+        if (Build.VERSION.SDK_INT >= 33) {
+            // punteggiatura e maiuscole automatiche, dove supportate
+            putExtra(RecognizerIntent.EXTRA_ENABLE_FORMATTING, RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY)
+        }
+    }
+
+    private fun listen() {
+        lastPartial = ""
+        try { recognizer?.startListening(intent()) } catch (t: Throwable) {
+            CrashLog.save(context, t); finish("Riconoscimento Google non avviato")
+        }
+    }
+
+    private fun finish(error: String?) {
+        if (finished) return
+        finished = true
+        if (lastPartial.isNotBlank()) pieces.add(lastPartial)
+        val text = pieces.joinToString(" ").trim()
+        destroy()
+        onFinished(text.ifBlank { null }, if (text.isBlank()) error else null)
+    }
+
+    private fun destroy() {
+        try { recognizer?.destroy() } catch (_: Throwable) {}
+        recognizer = null
+    }
+
+    private val listener = object : RecognitionListener {
+        override fun onReadyForSpeech(params: Bundle?) {}
+        override fun onBeginningOfSpeech() {}
+        override fun onRmsChanged(rmsdB: Float) {}
+        override fun onBufferReceived(buffer: ByteArray?) {}
+        override fun onEndOfSpeech() {}
+        override fun onEvent(eventType: Int, params: Bundle?) {}
+
+        override fun onPartialResults(partialResults: Bundle?) {
+            partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                ?.firstOrNull()?.let { if (it.isNotBlank()) lastPartial = it }
+        }
+
+        override fun onResults(results: Bundle?) {
+            val best = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+            if (!best.isNullOrBlank()) pieces.add(best)
+            lastPartial = ""
+            if (wantStop || finished) finish(null)
+            else listen()   // l'utente sta ancora parlando: nuova frase
+        }
+
+        override fun onError(error: Int) {
+            if (finished) return
+            val fatal = when (error) {
+                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> null
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Permesso microfono mancante"
+                SpeechRecognizer.ERROR_AUDIO -> "Microfono non disponibile"
+                SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Il riconoscimento vocale è occupato da un'altra app"
+                12, 13 -> "Lingua italiana offline non installata: Impostazioni > Gestione generale > " +
+                    "Lingue > Riconoscimento vocale, oppure usa Whisper"
+                else -> "Errore del riconoscimento Google ($error)"
+            }
+            if (wantStop || fatal != null || restarts > 200) { finish(fatal); return }
+            // silenzio o nessuna parola: si riascolta finché l'utente non tocca stop
+            restarts++
+            try { recognizer?.cancel() } catch (_: Throwable) {}
+            main.postDelayed({ if (!finished) listen() }, 100)
+        }
+    }
+}

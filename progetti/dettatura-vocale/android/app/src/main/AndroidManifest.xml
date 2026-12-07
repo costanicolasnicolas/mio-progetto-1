@@ -12,6 +12,13 @@
          L'audio e il testo dettato non vengono mai inviati. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- per trovare il servizio di riconoscimento vocale (Android 11+) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <application
         android:name=".DettamiApp"
         android:allowBackup="false"

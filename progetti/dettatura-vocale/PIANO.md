@@ -99,3 +99,7 @@ Salvare e fare push a ogni passo che compila.
   build -O3 con i8mm. Misura nel container (CPU x86, turbo q5_0, frase italiana di 8,2 s): da 24,6 s a 9,8 s,
   testo identico. Inoltre trascrizione a pezzi durante le pause mentre si parla: allo stop resta solo l'ultimo pezzo.
   Tempi di ogni dettatura visibili in Prova e in Diagnostica. Tempo segnalato dall'utente sul S25 con la 1.0.8: circa 10 s.
+- Versione 1.2.0: su richiesta dell'utente (1.1.0 troppo lenta e imprecisa) motore principale = riconoscimento vocale
+  di Google sul dispositivo (SpeechRecognizer on-device, offline, sessioni consecutive fino allo stop);
+  Whisper resta come alternativa. Tolta la riduzione del contesto (audio_ctx): dava tutta l'accelerazione della 1.1.0
+  (misurato: 23,2 s senza contro 9,8 s con) ma peggiorava la precisione.

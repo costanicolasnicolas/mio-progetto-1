@@ -12,6 +12,11 @@ class Prefs(context: Context) {
         get() = sp.getString(KEY_MODEL, null) ?: Models.defaultForDevice().id
         set(v) = sp.edit().putString(KEY_MODEL, v).apply()
 
+    /** Motore: "google" (veloce, riconoscimento offline di Google) oppure "whisper" (modello scaricato). */
+    var engine: String
+        get() = sp.getString(KEY_ENGINE, ENGINE_GOOGLE) ?: ENGINE_GOOGLE
+        set(v) = sp.edit().putString(KEY_ENGINE, v).apply()
+
     var aiCorrection: Boolean
         get() = sp.getBoolean(KEY_AI, true)
         set(v) = sp.edit().putBoolean(KEY_AI, v).apply()
@@ -41,6 +46,9 @@ class Prefs(context: Context) {
 
     companion object {
         const val KEY_MODEL = "model"
+        const val KEY_ENGINE = "engine"
+        const val ENGINE_GOOGLE = "google"
+        const val ENGINE_WHISPER = "whisper"
         const val KEY_AI = "ai_correction"
         const val KEY_NOTIF = "persistent_notification"
         const val KEY_BUBBLE = "bubble"
