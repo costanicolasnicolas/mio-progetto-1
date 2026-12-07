@@ -92,6 +92,15 @@ class AudioRecorder(
 
     val isRunning get() = running
 
+    /** Numero di campioni registrati finora. */
+    fun size(): Int = synchronized(lock) { count }
+
+    /** Copia dei campioni [from, to) mentre la registrazione continua. */
+    fun copyRange(from: Int, to: Int): FloatArray = synchronized(lock) {
+        val end = minOf(to, count)
+        if (from >= end) FloatArray(0) else samples.copyOfRange(from, end)
+    }
+
     companion object {
         const val SAMPLE_RATE = 16000
     }

@@ -6,6 +6,7 @@ import android.os.Looper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -90,9 +91,52 @@ object DictationEngine {
         setState(State.RECORDING)
         // carica il modello mentre l'utente parla, così la trascrizione parte subito
         scope.launch { ensureModel(app) }
+        startWatcher(app, rec)
     }
 
     @Volatile private var pendingStart = false
+
+    // ---- trascrizione mentre si parla ----
+    private val partials = mutableListOf<String>()
+    @Volatile private var processedUpTo = 0
+    private var chunkJob: Job? = null
+    private var watcherJob: Job? = null
+
+    /**
+     * Mentre si registra, a ogni pausa (dopo almeno 6 s di parlato non ancora trascritto) si trascrive
+     * il pezzo già detto. Allo stop resta da trascrivere solo l'ultimo pezzo: l'attesa si accorcia molto.
+     */
+    private fun startWatcher(app: Context, rec: AudioRecorder) {
+        synchronized(partials) { partials.clear() }
+        processedUpTo = 0
+        watcherJob = scope.launch {
+            val sr = AudioRecorder.SAMPLE_RATE
+            while (state == State.RECORDING && recorder === rec) {
+                delay(300)
+                if (chunkJob?.isActive == true) continue
+                val size = rec.size()
+                val pending = size - processedUpTo
+                if (pending < 6 * sr) continue
+                val tail = rec.copyRange(size - sr * 4 / 10, size)
+                val pause = tail.isNotEmpty() && rms(tail) < 0.01f
+                if (!pause && pending < 25 * sr) continue
+                val from = processedUpTo
+                val chunk = rec.copyRange(from, size)
+                processedUpTo = size
+                chunkJob = scope.launch {
+                    val txt = transcribeRaw(app, chunk)
+                    if (!txt.isNullOrBlank()) synchronized(partials) { partials.add(txt.trim()) }
+                }
+            }
+        }
+    }
+
+    private suspend fun transcribeRaw(app: Context, audio: FloatArray): String? {
+        if (audio.size < AudioRecorder.SAMPLE_RATE * 3 / 10 || rms(audio) < 0.003f) return ""
+        val ptr = ensureModel(app) ?: return null
+        val raw = modelMutex.withLock { WhisperNative.transcribe(ptr, padded(audio), "it", threads()) } ?: return null
+        return TextCleaner.baseCleanup(String(raw, Charsets.UTF_8))
+    }
 
     /** Ferma la registrazione e avvia trascrizione + correzione. */
     fun stop() {
@@ -127,6 +171,8 @@ object DictationEngine {
 
     /** Annulla una registrazione in corso senza trascrivere. */
     fun cancel() {
+        watcherJob?.cancel(); chunkJob?.cancel()
+        synchronized(partials) { partials.clear() }; processedUpTo = 0
         recorder?.stop(); recorder = null; sink = null; pendingStart = false
         appContext?.let { RecordingService.end(it) }
         if (state == State.TRANSCRIBING) WhisperNative.abort()
@@ -134,19 +180,33 @@ object DictationEngine {
     }
 
     private suspend fun process(app: Context, audio: FloatArray): Outcome {
+        // dopo cancelAndJoin il controllore è fermo: processedUpTo e chunkJob sono coerenti tra loro
+        watcherJob?.cancelAndJoin()
         // meno di mezzo secondo o solo silenzio: niente da trascrivere (evita le "allucinazioni")
         if (audio.size < AudioRecorder.SAMPLE_RATE / 2 || rms(audio) < 0.003f) return Outcome.Empty
-        val ptr = ensureModel(app) ?: return Outcome.Error("Impossibile caricare il modello")
-        val raw = modelMutex.withLock {
-            WhisperNative.transcribe(ptr, padded(audio), "it", threads())
-        } ?: return Outcome.Error("Trascrizione non riuscita")
-        var text = TextCleaner.baseCleanup(String(raw, Charsets.UTF_8))
+        val t0 = System.currentTimeMillis()
+        ensureModel(app) ?: return Outcome.Error("Impossibile caricare il modello")
+        val t1 = System.currentTimeMillis()
+        chunkJob?.join()   // aspetta l'eventuale pezzo ancora in lavorazione
+        val start = processedUpTo.coerceAtMost(audio.size)
+        val last = transcribeRaw(app, audio.copyOfRange(start, audio.size))
+            ?: return Outcome.Error("Trascrizione non riuscita")
+        val t2 = System.currentTimeMillis()
+        val pieces = synchronized(partials) { partials.toList().also { partials.clear() } } + last.trim()
+        processedUpTo = 0
+        var text = TextCleaner.baseCleanup(pieces.filter { it.isNotBlank() }.joinToString(" "))
         if (text.isBlank()) return Outcome.Empty
+        var gemini = "spenta"
         if (Prefs(app).aiCorrection) {
             text = TextCleaner.ruleFilter(text)
-            GeminiProofreader.proofread(app, text)?.let { if (it.isNotBlank()) text = it }
+            val g = GeminiProofreader.proofread(app, text)
+            gemini = if (g != null) "Gemini" else "solo filtro"
+            g?.let { if (it.isNotBlank()) text = it }
         }
-        return if (text.isBlank()) Outcome.Empty else Outcome.Text(text)
+        val t3 = System.currentTimeMillis()
+        lastTimings = "audio %.1f s (%d pezzi già pronti) · attesa modello %.1f s · ultimo pezzo %.1f s · correzione (%s) %.1f s · %d thread"
+            .format(audio.size / 16000.0, pieces.size - 1, (t1 - t0) / 1000.0, (t2 - t1) / 1000.0, gemini, (t3 - t2) / 1000.0, threads())
+        return Outcome.Text(text)
     }
 
     /** Whisper lavora su finestre di 30 s: sotto 1 s aggiunge silenzio per stabilità. */
@@ -186,4 +246,8 @@ object DictationEngine {
     }
 
     fun isModelLoaded() = ctxPtr != 0L
+
+    /** Tempi dell'ultima dettatura, per capire dove si perde tempo. */
+    @Volatile var lastTimings: String = "nessuna dettatura ancora"
+        private set
 }

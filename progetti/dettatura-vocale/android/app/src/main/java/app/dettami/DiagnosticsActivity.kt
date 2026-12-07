@@ -63,6 +63,7 @@ class DiagnosticsActivity : Activity() {
             appendLine("Modello scelto: ${m.id}")
             appendLine("Modello scaricato e verificato: ${ok(Models.isInstalled(this@DiagnosticsActivity, m))}")
             appendLine("Modello in memoria: ${ok(DictationEngine.isModelLoaded())}")
+            appendLine("Ultima dettatura: ${DictationEngine.lastTimings}")
             appendLine("Correzione AI: ${if (prefs.aiCorrection) "accesa" else "spenta"}")
             appendLine()
             appendLine("Dispositivo: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")

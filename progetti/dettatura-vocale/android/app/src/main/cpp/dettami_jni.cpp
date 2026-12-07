@@ -17,6 +17,7 @@ Java_app_dettami_WhisperNative_initContext(JNIEnv *env, jobject, jstring path) {
     const char *p = env->GetStringUTFChars(path, nullptr);
     whisper_context_params cp = whisper_context_default_params();
     cp.use_gpu = false;
+    cp.flash_attn = true;   // attenzione più veloce sulla CPU
     whisper_context *ctx = whisper_init_from_file_with_params(p, cp);
     LOGI("init %s -> %p", p, (void *) ctx);
     env->ReleaseStringUTFChars(path, p);
@@ -57,6 +58,14 @@ Java_app_dettami_WhisperNative_transcribe(JNIEnv *env, jobject, jlong ptr, jfloa
     params.language = language;
     params.n_threads = threads;
     params.no_context = true;
+    params.no_timestamps = true;   // niente marcatori di tempo: meno token da generare
+    // Whisper elabora sempre finestre da 30 s: per registrazioni brevi si riduce il contesto
+    // dell'encoder in proporzione alla durata (50 posizioni al secondo + margine).
+    if (n < 30 * 16000) {
+        int ctx_len = (int) ((int64_t) n * 50 / 16000) + 128;
+        ctx_len = ((ctx_len + 63) / 64) * 64;
+        params.audio_ctx = ctx_len < 1500 ? ctx_len : 0;
+    }
     params.single_segment = false;
     params.suppress_blank = true;
     params.suppress_nst = true;

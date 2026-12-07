@@ -280,7 +280,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
         if (DictationEngine.state == DictationEngine.State.IDLE) testResult.text = "Parla ora…"
         DictationEngine.toggle(this) { outcome ->
             testResult.text = when (outcome) {
-                is DictationEngine.Outcome.Text -> outcome.text
+                is DictationEngine.Outcome.Text -> outcome.text + "\n\n(" + DictationEngine.lastTimings + ")"
                 is DictationEngine.Outcome.Error -> outcome.message
                 DictationEngine.Outcome.Empty -> "Non ho sentito parole."
             }

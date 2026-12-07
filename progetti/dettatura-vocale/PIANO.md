@@ -95,3 +95,7 @@ Salvare e fare push a ogni passo che compila.
 - Versione 1.0.8: diagnostica automatica delle chiusure (ApplicationExitInfo di Android + traccia degli ultimi passi), mostrata in rosso all'apertura con pulsante Copia.
 - Security review: nessuna vulnerabilità sopra la soglia.
 - Guida: `GUIDA-INSTALLAZIONE.md`. Workflow di riserva: `.github/workflows/dettami-apk.yml`.
+- Versione 1.1.0 (velocità): flash attention, niente timestamp, contesto dell'encoder proporzionale alla durata,
+  build -O3 con i8mm. Misura nel container (CPU x86, turbo q5_0, frase italiana di 8,2 s): da 24,6 s a 9,8 s,
+  testo identico. Inoltre trascrizione a pezzi durante le pause mentre si parla: allo stop resta solo l'ultimo pezzo.
+  Tempi di ogni dettatura visibili in Prova e in Diagnostica. Tempo segnalato dall'utente sul S25 con la 1.0.8: circa 10 s.
