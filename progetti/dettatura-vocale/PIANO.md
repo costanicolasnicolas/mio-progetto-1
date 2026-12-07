@@ -91,5 +91,6 @@ Salvare e fare push a ogni passo che compila.
 - Versione 1.0.4: inserimento più affidabile nelle app che aggiornano il campo in ritardo (niente copia inutile negli appunti). Verifiche fatte nel container: ponte JNI + whisper.cpp su audio italiano sintetico (8,2 s trascritti in 4,7 s con small su CPU x86), flag ARM attivi nella build, download ripreso a metà accettato dal server (risposta 206 dopo il reindirizzamento).
 - Versione 1.0.5: il download non dipende più dal servizio in primo piano (se Android 17 lo rifiuta, scarica comunque con l'app aperta); errori di notifiche e pulsanti intercettati e mostrati invece di chiudere l'app.
 - Versione 1.0.6: tolto il servizio in primo piano dal download (quando Android 17 rifiutava il primo piano, il sistema chiudeva l'app con "startForegroundService did not call startForeground"); download nell'app con schermo acceso; servizio microfono avviato con startService, che non può causare quel crash.
+- Versione 1.0.7: strada alternativa al pulsante Scarica: download del modello con Chrome e pulsante "Importa il modello da file" (controllo dimensione e SHA-256).
 - Security review: nessuna vulnerabilità sopra la soglia.
 - Guida: `GUIDA-INSTALLAZIONE.md`. Workflow di riserva: `.github/workflows/dettami-apk.yml`.

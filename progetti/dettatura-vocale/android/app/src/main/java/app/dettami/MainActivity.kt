@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : Activity(), DictationEngine.Listener {
+    companion object { private const val REQ_IMPORT = 7 }
     private lateinit var prefs: Prefs
     private val scope: CoroutineScope = MainScope()
     private val handler = Handler(Looper.getMainLooper())
@@ -31,6 +32,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
     private lateinit var testButton: Button
     private lateinit var testResult: TextView
     private var verifying = false
+    private var importing = false
 
     private val poll = object : Runnable {
         override fun run() { safe { refresh() }; handler.postDelayed(this, 1000) }
@@ -74,6 +76,19 @@ class MainActivity : Activity(), DictationEngine.Listener {
         ui.add(group)
         modelStatus = ui.text("")
         modelButton = ui.button("Scarica") { safe { onModelButton() } }
+        ui.text("In alternativa: scarica il file del modello con Chrome (pulsante qui sotto), poi tocca Importa e sceglilo da Download.", 13f)
+        ui.button("1) Scarica il modello con Chrome") {
+            safe {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Models.byId(prefs.modelId).url)))
+            }
+        }
+        ui.button("2) Importa il modello da file") {
+            safe {
+                startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE); type = "*/*"
+                }, REQ_IMPORT)
+            }
+        }
         ui.text("Tieni Dettami aperta durante il download (lo schermo resta acceso da solo). " +
             "Internet si usa solo per questo. Se si interrompe, ritocca Scarica: riprende da dove era arrivato.", 13f)
 
@@ -150,6 +165,40 @@ class MainActivity : Activity(), DictationEngine.Listener {
         requestPermissions(list.toTypedArray(), 1)
     }
 
+    @Deprecated("API semplice e sufficiente qui")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != REQ_IMPORT || resultCode != RESULT_OK || uri == null) return
+        val m = Models.byId(prefs.modelId)
+        importing = true
+        modelStatus.text = "Importo il modello…"
+        scope.launch {
+            val msg = withContext(Dispatchers.IO) {
+                try {
+                    val target = Models.file(this@MainActivity, m)
+                    val tmp = java.io.File(target.parentFile, target.name + ".import")
+                    contentResolver.openInputStream(uri)!!.use { ins ->
+                        tmp.outputStream().use { out -> ins.copyTo(out, 1 shl 20) }
+                    }
+                    if (tmp.length() != m.sizeBytes) {
+                        tmp.delete(); "File sbagliato: deve essere ${m.fileName} (${m.sizeBytes / 1_000_000} MB)"
+                    } else {
+                        if (target.exists()) target.delete()
+                        tmp.renameTo(target)
+                        if (Models.verify(this@MainActivity, m)) "Scaricato e verificato."
+                        else "File corrotto: riscaricalo con Chrome."
+                    }
+                } catch (t: Throwable) {
+                    CrashLog.save(this@MainActivity, t); "Importazione non riuscita: ${t.javaClass.simpleName}"
+                }
+            }
+            importing = false
+            refresh()
+            modelStatus.text = msg
+        }
+    }
+
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         Notifications.update(this, DictationEngine.state)
@@ -163,6 +212,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
         val m = Models.byId(prefs.modelId)
         val progress = Models.downloadProgress(this, m)
         if (progress?.running != true) clearKeepScreenOn()
+        if (importing) { modelButton.isEnabled = false; return }
         when {
             Models.isInstalled(this, m) -> {
                 modelStatus.text = "Scaricato e verificato."
