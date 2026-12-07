@@ -68,10 +68,15 @@ object TextInserter {
             putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, cursor)
             putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, cursor)
         })
-        // alcune app rispondono "ok" ma ignorano il testo: si controlla
-        node.refresh()
-        val now = node.text?.toString().orEmpty()
-        return now.contains(ins.trim())
+        // alcune app rispondono "ok" ma ignorano il testo; altre (es. WhatsApp) lo aggiornano con un
+        // piccolo ritardo: si ricontrolla un paio di volte prima di ripiegare sugli appunti
+        val expected = ins.trim()
+        repeat(3) { attempt ->
+            if (attempt > 0) Thread.sleep(150)
+            node.refresh()
+            if (node.text?.toString().orEmpty().contains(expected)) return true
+        }
+        return false
     }
 
     fun copyToClipboard(context: Context, text: String) {
