@@ -200,7 +200,7 @@ class DettamiAccessibilityService : AccessibilityService(),
                 }
             }
             is DictationEngine.Outcome.Error -> toast(outcome.message)
-            DictationEngine.Outcome.Empty -> toast("Non ho sentito parole")
+            DictationEngine.Outcome.Empty -> toast("Non ho sentito parole · microfono in primo piano: ${RecordingService.micForeground}")
         }
         targetNode = null
     }

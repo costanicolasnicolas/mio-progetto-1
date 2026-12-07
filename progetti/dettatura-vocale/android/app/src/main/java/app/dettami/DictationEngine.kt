@@ -57,7 +57,7 @@ object DictationEngine {
 
     /** Avvia la registrazione. [onResult] viene chiamato sul thread principale. */
     fun start(context: Context, onResult: (Outcome) -> Unit): Boolean {
-        if (state != State.IDLE || pendingStart) return false
+        if (state != State.IDLE || pendingStart || pendingGoogle != null) return false
         val app = context.applicationContext
         appContext = app
         if (Prefs(app).engine == Prefs.ENGINE_GOOGLE) return startGoogle(app, onResult)
@@ -143,11 +143,14 @@ object DictationEngine {
     private var google: GoogleEngine? = null
     private val autoStop = Runnable { stop() }
 
+    @Volatile private var pendingGoogle: GoogleEngine? = null
+
     private fun startGoogle(app: Context, onResult: (Outcome) -> Unit): Boolean {
         val t0 = System.currentTimeMillis()
         var tStop = 0L
         val g = GoogleEngine(app) { text, error ->
             main.removeCallbacks(autoStop)
+            RecordingService.end(app)
             google = null
             val deliver = sink
             sink = null
@@ -167,24 +170,37 @@ object DictationEngine {
                     corrected?.let { if (it.isNotBlank()) out = it }
                 }
                 val tEnd = System.currentTimeMillis()
+                val ref = if (tStop > 0) tStop else tGot
                 lastTimings = "motore Google · parlato %.1f s · attesa dopo lo stop %.1f s (di cui correzione %s %.1f s)"
-                    .format(((if (tStop > 0) tStop else tGot) - t0) / 1000.0,
-                        (tEnd - (if (tStop > 0) tStop else tGot)) / 1000.0, gemini, (tEnd - tGot) / 1000.0)
+                    .format((ref - t0) / 1000.0, (tEnd - ref) / 1000.0, gemini, (tEnd - tGot) / 1000.0)
                 setState(State.IDLE)
                 main.post { deliver?.invoke(if (out.isBlank()) Outcome.Empty else Outcome.Text(out)) }
             }
         }
         sink = onResult
+        stopTimeMark = { tStop = System.currentTimeMillis() }
+        pendingGoogle = g
+        // Prima il servizio "microfono" in primo piano (senza, Android 17 dà solo silenzio alle app
+        // in secondo piano), poi il riconoscimento: lo avvia il servizio con onServiceReady().
+        if (!RecordingService.begin(app)) onServiceReady()
+        return true
+    }
+
+    /** Chiamato da RecordingService appena è in primo piano (o subito, se il servizio non parte). */
+    fun onServiceReady() {
+        val g = pendingGoogle
+        if (g == null) { beginRecording(); return }
+        pendingGoogle = null
         if (!g.start()) {
+            appContext?.let { RecordingService.end(it) }
+            val deliver = sink
             sink = null
-            onResult(Outcome.Error("Riconoscimento vocale di Google non disponibile: scegli Whisper nelle impostazioni"))
-            return false
+            deliver?.invoke(Outcome.Error("Riconoscimento vocale di Google non disponibile: scegli Whisper nelle impostazioni"))
+            return
         }
         google = g
-        stopTimeMark = { tStop = System.currentTimeMillis() }
         setState(State.RECORDING)
         main.postDelayed(autoStop, MAX_SECONDS * 1000L)
-        return true
     }
 
     private var stopTimeMark: () -> Unit = {}
@@ -231,7 +247,7 @@ object DictationEngine {
     /** Annulla una registrazione in corso senza trascrivere. */
     fun cancel() {
         main.removeCallbacks(autoStop)
-        google?.cancel(); google = null
+        google?.cancel(); google = null; pendingGoogle = null
         watcherJob?.cancel(); chunkJob?.cancel()
         synchronized(partials) { partials.clear() }; processedUpTo = 0
         recorder?.stop(); recorder = null; sink = null; pendingStart = false

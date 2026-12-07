@@ -103,3 +103,4 @@ Salvare e fare push a ogni passo che compila.
   di Google sul dispositivo (SpeechRecognizer on-device, offline, sessioni consecutive fino allo stop);
   Whisper resta come alternativa. Tolta la riduzione del contesto (audio_ctx): dava tutta l'accelerazione della 1.1.0
   (misurato: 23,2 s senza contro 9,8 s con) ma peggiorava la precisione.
+- Versione 1.2.1: anche il motore Google parte dopo il servizio "microfono" in primo piano (in WhatsApp la 1.2.0 riceveva solo silenzio); il messaggio "Non ho sentito parole" mostra se il primo piano è stato concesso.

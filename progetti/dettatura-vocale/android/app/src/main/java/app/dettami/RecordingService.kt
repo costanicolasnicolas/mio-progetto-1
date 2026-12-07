@@ -30,12 +30,14 @@ class RecordingService : Service() {
                 .setOngoing(true)
                 .build()
             startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+            micForeground = "SÌ"
         } catch (e: Exception) {
             // il sistema ha rifiutato il primo piano: si registra lo stesso, senza servizio
             CrashLog.save(this, e)
+            micForeground = "NO (rifiutato: ${e.javaClass.simpleName})"
             stopSelf()
         }
-        DictationEngine.beginRecording()
+        DictationEngine.onServiceReady()
         return START_NOT_STICKY
     }
 
@@ -44,12 +46,17 @@ class RecordingService : Service() {
         private const val ID = 3
 
         /** True se il servizio è stato avviato (beginRecording arriverà da lui). */
+        /** Esito dell'ultimo tentativo di mettere il microfono in primo piano (per la diagnosi). */
+        @Volatile var micForeground = "non provato"
+
         fun begin(context: Context): Boolean = try {
+            micForeground = "avvio…"
             // startService (non startForegroundService): se poi Android rifiuta il primo piano,
             // il servizio si chiude senza che il sistema chiuda l'app.
             context.startService(Intent(context, RecordingService::class.java))
             true
         } catch (e: Exception) {
+            micForeground = "NO (servizio non avviato: ${e.javaClass.simpleName})"
             false
         }
 
