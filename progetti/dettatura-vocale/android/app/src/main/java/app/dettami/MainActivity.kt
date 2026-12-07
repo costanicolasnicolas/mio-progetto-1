@@ -43,7 +43,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
             prefs.modelId = Models.defaultForDevice(this).id
         }
         val ui = Ui(this)
-        ui.title("Dettami")
+        ui.title("Dettami " + BuildConfig.VERSION_NAME)
         ui.text("Dettatura in italiano sul dispositivo. L'audio non lascia mai il telefono.")
 
         CrashLog.read(this)?.let { log ->

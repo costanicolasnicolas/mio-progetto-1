@@ -56,7 +56,7 @@ object DictationEngine {
 
     /** Avvia la registrazione. [onResult] viene chiamato sul thread principale. */
     fun start(context: Context, onResult: (Outcome) -> Unit): Boolean {
-        if (state != State.IDLE) return false
+        if (state != State.IDLE || pendingStart) return false
         val app = context.applicationContext
         appContext = app
         val model = Models.byId(Prefs(app).modelId)
@@ -64,19 +64,35 @@ object DictationEngine {
             onResult(Outcome.Error("Modello non scaricato: apri Dettami e scaricalo"))
             return false
         }
+        sink = onResult
+        pendingStart = true
+        // Android 14+ (e soprattutto 17) vogliono un servizio "microfono" in primo piano mentre si registra:
+        // il servizio parte, si mette in primo piano e poi chiama beginRecording().
+        if (!RecordingService.begin(app)) beginRecording()
+        return true
+    }
+
+    /** Avvia davvero il microfono (chiamato da RecordingService, o direttamente se il servizio non parte). */
+    fun beginRecording() {
+        if (!pendingStart) return
+        pendingStart = false
+        val app = appContext ?: return
         val rec = AudioRecorder(MAX_SECONDS) { main.post { stop() } }
         if (!rec.start()) {
-            onResult(Outcome.Error("Microfono non disponibile (permesso o altra app in uso)"))
-            return false
+            RecordingService.end(app)
+            val deliver = sink
+            sink = null
+            deliver?.invoke(Outcome.Error("Microfono non disponibile (permesso o altra app in uso)"))
+            return
         }
         recorder = rec
-        sink = onResult
         releaseJob?.cancel()
         setState(State.RECORDING)
         // carica il modello mentre l'utente parla, così la trascrizione parte subito
         scope.launch { ensureModel(app) }
-        return true
     }
+
+    @Volatile private var pendingStart = false
 
     /** Ferma la registrazione e avvia trascrizione + correzione. */
     fun stop() {
@@ -85,6 +101,7 @@ object DictationEngine {
         recorder = null
         val audio = rec.stop()
         val app = appContext ?: return
+        RecordingService.end(app)
         val deliver = sink
         sink = null
         setState(State.TRANSCRIBING)
@@ -110,7 +127,8 @@ object DictationEngine {
 
     /** Annulla una registrazione in corso senza trascrivere. */
     fun cancel() {
-        recorder?.stop(); recorder = null; sink = null
+        recorder?.stop(); recorder = null; sink = null; pendingStart = false
+        appContext?.let { RecordingService.end(it) }
         if (state == State.TRANSCRIBING) WhisperNative.abort()
         setState(State.IDLE)
     }
