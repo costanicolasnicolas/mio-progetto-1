@@ -1,0 +1,55 @@
+name: Dettami APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "progetti/dettatura-vocale/android/**"
+      - ".github/workflows/dettami-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: progetti/dettatura-vocale/android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Strumenti Android (NDK e CMake)
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "cmake;3.31.6" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+
+      - name: Chiave di firma (se configurata nei segreti)
+        env:
+          KS_B64: ${{ secrets.DETTAMI_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/dettami.jks"
+            echo "DETTAMI_KEYSTORE=$RUNNER_TEMP/dettami.jks" >> "$GITHUB_ENV"
+          else
+            echo "Nessuna chiave nei segreti: APK firmato con chiave di debug."
+          fi
+
+      - name: Test e compilazione
+        env:
+          DETTAMI_KEYSTORE_PASSWORD: ${{ secrets.DETTAMI_KEYSTORE_PASSWORD }}
+          DETTAMI_KEY_PASSWORD: ${{ secrets.DETTAMI_KEYSTORE_PASSWORD }}
+          DETTAMI_KEY_ALIAS: dettami
+        run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dettami-apk
+          path: progetti/dettatura-vocale/android/app/build/outputs/apk/release/app-release.apk
