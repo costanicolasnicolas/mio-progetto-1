@@ -58,7 +58,7 @@ class DiagnosticsActivity : Activity() {
             appendLine("Permesso notifiche: ${ok(notif)}")
             appendLine("Accessibilità attiva: ${ok(DettamiAccessibilityService.instance != null)}")
             appendLine("Batteria senza restrizioni: ${ok(battery)}")
-            appendLine("Permesso Internet presente: ${ok(internet)} (deve essere NO)")
+            appendLine("Permesso Internet: ${ok(internet)} (serve solo al download del modello)")
             appendLine()
             appendLine("Modello scelto: ${m.id}")
             appendLine("Modello scaricato e verificato: ${ok(Models.isInstalled(this@DiagnosticsActivity, m))}")

@@ -31,15 +31,16 @@ Su ciascuno si ripetono gli stessi passi.
 ## 3. Attivare il pallino (accessibilità)
 1. Nell'app tocca **Apri impostazioni accessibilità**.
 2. Vai su **App installate** (o "Servizi installati"), poi **Dettami**, e attiva l'interruttore.
-3. **Se l'interruttore è grigio** ("Impostazione con restrizioni"), Android blocca l'accessibilità per le app installate fuori dal Play Store. Per sbloccarla:
+3. **Se l'interruttore è grigio o compare "All'app è stato negato l'accesso"** ("Impostazione con restrizioni"), Android blocca l'accessibilità per le app installate fuori dal Play Store. Per sbloccarla:
    - Impostazioni > App > **Dettami**.
    - Tocca il menu **⋮** in alto a destra e poi **Consenti impostazioni con restrizioni**. Conferma con l'impronta o il PIN.
+   - La voce ⋮ compare solo **dopo** aver provato almeno una volta ad attivare l'accessibilità e aver ricevuto il rifiuto.
    - Torna all'accessibilità e attiva Dettami.
 4. Android mostra un avviso perché l'app "può vedere lo schermo". In pratica Dettami usa due sole informazioni:
    - se la tastiera è aperta;
    - al momento di inserire il testo, il campo in cui stai scrivendo.
 
-   L'app non ha il permesso Internet: puoi controllarlo nella schermata Diagnostica.
+   Il codice dell'app non apre connessioni: il permesso Internet serve solo al gestore download di Android per scaricare il modello.
 
 ## 4. Batteria (importante sui Samsung)
 Senza questo passo, One UI può chiudere il servizio e il pallino sparisce.
@@ -80,8 +81,8 @@ Se la chiave va persa, bisogna disinstallare l'app e reinstallarla da capo.
 
 ## Privacy, in breve
 - L'audio resta in memoria solo durante la trascrizione: non viene salvato su file e non esce dal dispositivo.
-- L'app non ha il permesso Internet.
-- Il modello Whisper lo scarica il gestore download di Android.
+- L'app ha il permesso Internet solo perché il gestore download di Android lo richiede per scaricare il modello Whisper. Il codice di Dettami non apre connessioni proprie.
+- La libreria ML Kit di Google, usata per Gemini Nano, potrebbe inviare a Google statistiche d'uso anonime (non verificato); il testo dettato resta sul dispositivo. Per escluderla del tutto, spegni la Correzione AI.
 - Gemini Nano gira sul dispositivo tramite AICore di Google.
 - I backup dell'app sono disattivati.
 

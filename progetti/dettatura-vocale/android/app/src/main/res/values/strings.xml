@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">Dettami</string>
     <string name="accessibility_summary">Pallino per dettare accanto alla tastiera</string>
-    <string name="accessibility_description">Dettami mostra un pallino quando si apre la tastiera. Tocca il pallino per dettare, toccalo di nuovo per fermare: il testo viene trascritto sul dispositivo e inserito nel campo in cui stai scrivendo. Il servizio guarda solo se la tastiera è aperta e, al momento dell\'inserimento, il campo di testo attivo. L\'audio non lascia mai il dispositivo e l\'app non ha accesso a Internet.</string>
+    <string name="accessibility_description">Dettami mostra un pallino quando si apre la tastiera. Tocca il pallino per dettare, toccalo di nuovo per fermare: il testo viene trascritto sul dispositivo e inserito nel campo in cui stai scrivendo. Il servizio guarda solo se la tastiera è aperta e, al momento dell\'inserimento, il campo di testo attivo. L\'audio non lascia mai il dispositivo.</string>
 </resources>

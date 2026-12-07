@@ -85,6 +85,6 @@ Salvare e fare push a ogni passo che compila.
   Da whisperIME non è stato copiato codice, quindi non serve riportare il suo avviso di copyright.
 - I modelli sono fissati a un commit del repository Hugging Face e controllati con SHA-256:
   large-v3-turbo q5_0 da **574 MB**, small q5_1 da **190 MB** (dimensioni misurate).
-- L'APK finale non ha il permesso INTERNET: il modello lo scarica il DownloadManager di sistema.
+- Versione 1.0.1: il permesso INTERNET è stato rimesso, perché il DownloadManager rifiuta le app che non lo hanno (era la causa del crash su "Scarica"). Il codice dell'app non apre connessioni proprie.
 - Security review: nessuna vulnerabilità sopra la soglia.
 - Guida: `GUIDA-INSTALLAZIONE.md`. Workflow di riserva: `.github/workflows/dettami-apk.yml`.

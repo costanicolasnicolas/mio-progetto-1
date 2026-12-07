@@ -46,6 +46,16 @@ class MainActivity : Activity(), DictationEngine.Listener {
         ui.title("Dettami")
         ui.text("Dettatura in italiano sul dispositivo. L'audio non lascia mai il telefono.")
 
+        CrashLog.read(this)?.let { log ->
+            ui.section("Ultimo errore")
+            ui.text(log.take(1500), 12f)
+            ui.button("Copia errore (per mandarlo a Claude)") {
+                TextInserter.copyToClipboard(this, log)
+                android.widget.Toast.makeText(this, "Errore copiato", android.widget.Toast.LENGTH_SHORT).show()
+            }
+            ui.button("Cancella errore") { CrashLog.clear(this); recreate() }
+        }
+
         ui.section("1. Permessi")
         permStatus = ui.text("")
         ui.button("Concedi microfono e notifiche") { askPermissions() }
@@ -64,7 +74,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
         ui.add(group)
         modelStatus = ui.text("")
         modelButton = ui.button("Scarica") { onModelButton() }
-        ui.text("Il download usa il gestore download di Android: l'app non ha accesso a Internet.", 13f)
+        ui.text("Internet si usa solo per questo download, fatto dal gestore download di Android.", 13f)
 
         ui.section("3. Accessibilità")
         accStatus = ui.text("")
@@ -179,7 +189,12 @@ class MainActivity : Activity(), DictationEngine.Listener {
 
     private fun onModelButton() {
         val m = Models.byId(prefs.modelId)
-        if (Models.isInstalled(this, m)) Models.delete(this, m) else Models.startDownload(this, m)
+        if (Models.isInstalled(this, m)) Models.delete(this, m)
+        else if (Models.startDownload(this, m) < 0) {
+            refresh()
+            modelStatus.text = "Il sistema ha rifiutato il download: vedi Diagnostica."
+            return
+        }
         refresh()
     }
 

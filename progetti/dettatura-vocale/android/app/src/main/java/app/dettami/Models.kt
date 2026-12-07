@@ -70,8 +70,8 @@ object Models {
         File(context.filesDir, "verified-${m.id}")
 
     /**
-     * Il download lo esegue il DownloadManager di Android: l'app non ha il permesso INTERNET,
-     * quindi non può inviare nulla in rete da sé.
+     * Il download lo esegue il DownloadManager di Android (che richiede il permesso INTERNET).
+     * Restituisce -1 se il sistema rifiuta la richiesta.
      */
     fun startDownload(context: Context, m: WhisperModel): Long {
         val target = file(context, m)
@@ -84,7 +84,9 @@ object Models {
             .setDestinationUri(Uri.fromFile(target))
             .setAllowedOverMetered(true)
         val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        val id = dm.enqueue(req)
+        val id = try { dm.enqueue(req) } catch (e: Exception) {
+            CrashLog.save(context, e); return -1
+        }
         context.getSharedPreferences("dettami", Context.MODE_PRIVATE).edit()
             .putLong("download_${m.id}", id).apply()
         return id
