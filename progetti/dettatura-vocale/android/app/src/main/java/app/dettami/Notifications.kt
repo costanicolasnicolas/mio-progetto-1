@@ -18,6 +18,10 @@ object Notifications {
     const val ACTION_TOGGLE = "app.dettami.TOGGLE"
 
     fun update(context: Context, state: DictationEngine.State) {
+        try { updateUnsafe(context, state) } catch (t: Throwable) { CrashLog.save(context, t) }
+    }
+
+    private fun updateUnsafe(context: Context, state: DictationEngine.State) {
         val nm = context.getSystemService(NotificationManager::class.java)
         if (!Prefs(context).persistentNotification) { nm.cancel(ID); return }
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)

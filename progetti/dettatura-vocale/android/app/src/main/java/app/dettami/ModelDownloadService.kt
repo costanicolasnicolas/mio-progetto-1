@@ -5,9 +5,9 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.os.Build
 import android.os.IBinder
 import java.io.File
 import java.io.FileOutputStream
@@ -17,11 +17,11 @@ import java.security.MessageDigest
 import kotlin.concurrent.thread
 
 /**
- * Scarica il modello Whisper direttamente (senza il gestore download di sistema), in un servizio
- * in primo piano con notifica di avanzamento. Riprende da dove si era fermato e controlla lo SHA-256.
+ * Scarica il modello Whisper (senza il gestore download di sistema): riprende da dove si era fermato,
+ * controlla lo SHA-256 e mostra l'avanzamento in una notifica. Non dipende da nessun servizio:
+ * [ModelDownloadService] serve solo a tenerlo vivo in background quando Android lo consente.
  */
-class ModelDownloadService : Service() {
-
+object ModelDownloader {
     data class Status(
         val modelId: String? = null,
         val running: Boolean = false,
@@ -29,36 +29,44 @@ class ModelDownloadService : Service() {
         val error: String? = null,
     )
 
-    override fun onBind(intent: Intent?): IBinder? = null
+    @Volatile var status = Status()
+        private set
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val model = Models.byId(intent?.getStringExtra(EXTRA_MODEL) ?: return START_NOT_STICKY)
-        if (status.running) return START_NOT_STICKY
-        startInForeground(model, 0)
-        status = Status(model.id, running = true)
+    private const val CHANNEL = "download"
+    private const val ID = 2
+
+    /** Avvia il download (se non è già in corso). Non lancia mai eccezioni. */
+    private val finishListeners = mutableListOf<() -> Unit>()
+
+    /** Se il download è già in corso, aggiunge solo [onFinish] da chiamare alla fine. */
+    @Synchronized
+    fun start(context: Context, m: WhisperModel, onFinish: () -> Unit = {}) {
+        finishListeners.add(onFinish)
+        if (status.running) return
+        val app = context.applicationContext
+        status = Status(m.id, running = true)
         thread(name = "dettami-download") {
-            val err = try { download(model); null } catch (e: Exception) {
-                CrashLog.save(this, e)
-                e.message ?: e.javaClass.simpleName
+            val err = try { download(app, m); null } catch (t: Throwable) {
+                CrashLog.save(app, t)
+                t.message ?: t.javaClass.simpleName
             }
             status = status.copy(running = false, error = err)
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            if (err != null) notifyDone("Download non riuscito: apri Dettami e riprova")
-            else notifyDone("Modello pronto")
-            stopSelf()
+            try {
+                nm(app).cancel(ID)
+                notifyDone(app, if (err != null) "Download non riuscito: apri Dettami e riprova" else "Modello pronto")
+            } catch (_: Throwable) {}
+            val listeners = synchronized(this) { finishListeners.toList().also { finishListeners.clear() } }
+            listeners.forEach { try { it() } catch (_: Throwable) {} }
         }
-        return START_NOT_STICKY
     }
 
-    private fun download(m: WhisperModel) {
-        val target = Models.file(this, m)
+    private fun download(app: Context, m: WhisperModel) {
+        val target = Models.file(app, m)
         val part = File(target.parentFile, target.name + ".part")
-        if (target.exists() && target.length() == m.sizeBytes) target.renameTo(part)
-
         var attempt = 0
         while (true) {
             try {
-                fetch(m, part)
+                fetch(app, m, part)
                 break
             } catch (e: java.io.IOException) {
                 // rete instabile: ritenta fino a 5 volte riprendendo dal punto raggiunto
@@ -67,7 +75,7 @@ class ModelDownloadService : Service() {
             }
         }
         status = status.copy(done = part.length())
-        updateNotification(m, 100, "Controllo integrità…")
+        notifyProgress(app, m, 100, "Controllo integrità…")
         val hex = sha256(part)
         if (hex != m.sha256) {
             part.delete()
@@ -75,10 +83,10 @@ class ModelDownloadService : Service() {
         }
         if (target.exists()) target.delete()
         if (!part.renameTo(target)) throw IllegalStateException("impossibile salvare il file")
-        Models.markVerified(this, m, hex)
+        Models.markVerified(app, m, hex)
     }
 
-    private fun fetch(m: WhisperModel, part: File) {
+    private fun fetch(app: Context, m: WhisperModel, part: File) {
         var offset = if (part.exists()) part.length() else 0L
         if (offset > m.sizeBytes) { part.delete(); offset = 0 }
         if (offset == m.sizeBytes) return
@@ -92,9 +100,7 @@ class ModelDownloadService : Service() {
         try {
             val code = conn.responseCode
             val append = code == HttpURLConnection.HTTP_PARTIAL
-            if (code != HttpURLConnection.HTTP_OK && !append) {
-                throw java.io.IOException("risposta del server $code")
-            }
+            if (code != HttpURLConnection.HTTP_OK && !append) throw java.io.IOException("risposta del server $code")
             if (!append) offset = 0
             var done = offset
             var lastPct = -1
@@ -110,7 +116,7 @@ class ModelDownloadService : Service() {
                         val pct = (done * 100 / m.sizeBytes).toInt()
                         if (pct != lastPct) {
                             lastPct = pct
-                            updateNotification(m, pct, "${done / 1_000_000} di ${m.sizeBytes / 1_000_000} MB")
+                            notifyProgress(app, m, pct, "${done / 1_000_000} di ${m.sizeBytes / 1_000_000} MB")
                         }
                     }
                 }
@@ -134,58 +140,80 @@ class ModelDownloadService : Service() {
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
-    // ---------- notifiche ----------
+    // ---------- notifiche (mai bloccanti: se falliscono, il download continua) ----------
 
-    private fun channel(): String {
-        val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Download modello", NotificationManager.IMPORTANCE_LOW)
-        )
+    private fun nm(c: Context) = c.getSystemService(NotificationManager::class.java)
+
+    private fun channel(c: Context): String {
+        nm(c).createNotificationChannel(NotificationChannel(CHANNEL, "Download modello", NotificationManager.IMPORTANCE_LOW))
         return CHANNEL
     }
 
-    private fun build(m: WhisperModel, pct: Int, text: String): Notification =
-        Notification.Builder(this, channel())
+    private fun openApp(c: Context) = PendingIntent.getActivity(
+        c, 2, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+    )
+
+    fun buildProgress(c: Context, m: WhisperModel, pct: Int, text: String): Notification =
+        Notification.Builder(c, channel(c))
             .setSmallIcon(R.drawable.ic_stat_mic)
-            .setContentTitle("Dettami: scarico il modello ${m.id}")
+            .setContentTitle("Dettami: scarico il modello")
             .setContentText(text)
             .setProgress(100, pct, pct == 0)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setContentIntent(openApp())
+            .setContentIntent(openApp(c))
             .build()
 
-    private fun startInForeground(m: WhisperModel, pct: Int) {
-        val n = build(m, pct, "Avvio…")
-        if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        } else startForeground(ID, n)
+    private fun notifyProgress(c: Context, m: WhisperModel, pct: Int, text: String) {
+        try { nm(c).notify(ID, buildProgress(c, m, pct, text)) } catch (_: Throwable) {}
     }
 
-    private fun updateNotification(m: WhisperModel, pct: Int, text: String) =
-        getSystemService(NotificationManager::class.java).notify(ID, build(m, pct, text))
-
-    private fun notifyDone(text: String) {
-        getSystemService(NotificationManager::class.java).notify(
+    private fun notifyDone(c: Context, text: String) {
+        nm(c).notify(
             ID + 1,
-            Notification.Builder(this, channel())
+            Notification.Builder(c, channel(c))
                 .setSmallIcon(R.drawable.ic_stat_mic)
                 .setContentTitle("Dettami")
                 .setContentText(text)
                 .setAutoCancel(true)
-                .setContentIntent(openApp())
+                .setContentIntent(openApp(c))
                 .build()
         )
     }
 
-    private fun openApp() = PendingIntent.getActivity(
-        this, 2, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
-    )
+    const val NOTIFICATION_ID = ID
+}
+
+/** Tiene vivo il download in background quando Android lo permette; se rifiuta, si chiude subito senza danni. */
+class ModelDownloadService : Service() {
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        try {
+            val m = Models.byId(intent?.getStringExtra(EXTRA_MODEL) ?: "")
+            val ok = try {
+                startForeground(
+                    ModelDownloader.NOTIFICATION_ID,
+                    ModelDownloader.buildProgress(this, m, 0, "Avvio…"),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                )
+                true
+            } catch (t: Throwable) {
+                CrashLog.save(this, t); false
+            }
+            if (!ok) { stopSelf(); return START_NOT_STICKY }
+            ModelDownloader.start(this, m) {
+                try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Throwable) {}
+                stopSelf()
+            }
+        } catch (t: Throwable) {
+            CrashLog.save(this, t)
+            stopSelf()
+        }
+        return START_NOT_STICKY
+    }
 
     companion object {
         const val EXTRA_MODEL = "model"
-        private const val CHANNEL = "download"
-        private const val ID = 2
-        @Volatile var status = Status()
     }
 }

@@ -67,24 +67,27 @@ object Models {
     private fun verifiedMarker(context: Context, m: WhisperModel) =
         File(context.filesDir, "verified-${m.id}")
 
-    /** Avvia il download fatto dall'app stessa (servizio in primo piano con notifica di avanzamento). */
+    /** Avvia il download. Il download parte comunque; il servizio in primo piano è solo un aiuto. */
     fun startDownload(context: Context, m: WhisperModel): Long {
         verifiedMarker(context, m).delete()
-        return try {
+        try {
             context.startForegroundService(
                 android.content.Intent(context, ModelDownloadService::class.java)
                     .putExtra(ModelDownloadService.EXTRA_MODEL, m.id)
             )
-            1
-        } catch (e: Exception) {
-            CrashLog.save(context, e); -1
+        } catch (t: Throwable) {
+            CrashLog.save(context, t)
         }
+        // se il servizio non è partito o è stato rifiutato, il download parte da qui
+        // (start() non fa nulla se è già in corso)
+        ModelDownloader.start(context, m)
+        return 1
     }
 
     data class Progress(val running: Boolean, val done: Long, val total: Long, val failed: Boolean, val error: String?)
 
     fun downloadProgress(context: Context, m: WhisperModel): Progress? {
-        val st = ModelDownloadService.status
+        val st = ModelDownloader.status
         if (st.modelId != m.id) return null
         return Progress(st.running, st.done, m.sizeBytes, st.error != null, st.error)
     }

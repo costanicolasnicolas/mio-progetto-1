@@ -89,5 +89,6 @@ Salvare e fare push a ogni passo che compila.
 - Versione 1.0.2: il download lo fa l'app stessa (servizio con notifica di avanzamento, ripresa e controllo SHA-256), senza il gestore download di sistema; il modello è salvato nella memoria interna dell'app.
 - Versione 1.0.3: servizio in primo piano di tipo "microfono" durante la registrazione (Android 17, inasprimento audio in background); numero di versione nel titolo dell'app. Dispositivo di prova: S25 Ultra con One UI 9.0 e Android 17.
 - Versione 1.0.4: inserimento più affidabile nelle app che aggiornano il campo in ritardo (niente copia inutile negli appunti). Verifiche fatte nel container: ponte JNI + whisper.cpp su audio italiano sintetico (8,2 s trascritti in 4,7 s con small su CPU x86), flag ARM attivi nella build, download ripreso a metà accettato dal server (risposta 206 dopo il reindirizzamento).
+- Versione 1.0.5: il download non dipende più dal servizio in primo piano (se Android 17 lo rifiuta, scarica comunque con l'app aperta); errori di notifiche e pulsanti intercettati e mostrati invece di chiudere l'app.
 - Security review: nessuna vulnerabilità sopra la soglia.
 - Guida: `GUIDA-INSTALLAZIONE.md`. Workflow di riserva: `.github/workflows/dettami-apk.yml`.

@@ -33,7 +33,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
     private var verifying = false
 
     private val poll = object : Runnable {
-        override fun run() { refresh(); handler.postDelayed(this, 1000) }
+        override fun run() { safe { refresh() }; handler.postDelayed(this, 1000) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,7 +73,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
         }
         ui.add(group)
         modelStatus = ui.text("")
-        modelButton = ui.button("Scarica") { onModelButton() }
+        modelButton = ui.button("Scarica") { safe { onModelButton() } }
         ui.text("Internet si usa solo per questo download. Se si interrompe, riprende da dove era arrivato.", 13f)
 
         ui.section("3. Accessibilità")
@@ -93,7 +93,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
         }
 
         ui.section("Prova")
-        testButton = ui.button("Inizia a dettare") { onTest() }
+        testButton = ui.button("Inizia a dettare") { safe { onTest() } }
         testResult = ui.text("", 16f)
         ui.text("Massimo ${DictationEngine.MAX_SECONDS / 60} minuti per registrazione.", 13f)
 
@@ -129,6 +129,14 @@ class MainActivity : Activity(), DictationEngine.Listener {
             DictationEngine.State.TRANSCRIBING -> "Trascrivo…"
         }
         testButton.isEnabled = state != DictationEngine.State.TRANSCRIBING
+    }
+
+    /** Qualsiasi errore viene salvato e mostrato, invece di chiudere l'app. */
+    private fun safe(block: () -> Unit) {
+        try { block() } catch (t: Throwable) {
+            CrashLog.save(this, t)
+            android.widget.Toast.makeText(this, "Errore: ${t.javaClass.simpleName}. Riapri Dettami e tocca Copia errore.", android.widget.Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun hasMic() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
