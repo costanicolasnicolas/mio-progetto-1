@@ -92,5 +92,6 @@ Salvare e fare push a ogni passo che compila.
 - Versione 1.0.5: il download non dipende più dal servizio in primo piano (se Android 17 lo rifiuta, scarica comunque con l'app aperta); errori di notifiche e pulsanti intercettati e mostrati invece di chiudere l'app.
 - Versione 1.0.6: tolto il servizio in primo piano dal download (quando Android 17 rifiutava il primo piano, il sistema chiudeva l'app con "startForegroundService did not call startForeground"); download nell'app con schermo acceso; servizio microfono avviato con startService, che non può causare quel crash.
 - Versione 1.0.7: strada alternativa al pulsante Scarica: download del modello con Chrome e pulsante "Importa il modello da file" (controllo dimensione e SHA-256).
+- Versione 1.0.8: diagnostica automatica delle chiusure (ApplicationExitInfo di Android + traccia degli ultimi passi), mostrata in rosso all'apertura con pulsante Copia.
 - Security review: nessuna vulnerabilità sopra la soglia.
 - Guida: `GUIDA-INSTALLAZIONE.md`. Workflow di riserva: `.github/workflows/dettami-apk.yml`.

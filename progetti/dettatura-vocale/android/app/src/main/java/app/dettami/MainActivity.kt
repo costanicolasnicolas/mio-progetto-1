@@ -40,6 +40,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Trace.step(this, "App aperta")
         prefs = Prefs(this)
         if (getSharedPreferences("dettami", MODE_PRIVATE).getString(Prefs.KEY_MODEL, null) == null) {
             prefs.modelId = Models.defaultForDevice(this).id
@@ -48,14 +49,24 @@ class MainActivity : Activity(), DictationEngine.Listener {
         ui.title("Dettami " + BuildConfig.VERSION_NAME)
         ui.text("Dettatura in italiano sul dispositivo. L'audio non lascia mai il telefono.")
 
-        CrashLog.read(this)?.let { log ->
-            ui.section("Ultimo errore")
-            ui.text(log.take(1500), 12f)
-            ui.button("Copia errore (per mandarlo a Claude)") {
-                TextInserter.copyToClipboard(this, log)
+        val exits = ExitReasons.report(this)
+        val crash = CrashLog.read(this)
+        if (exits != null || crash != null) {
+            val full = buildString {
+                append("Dettami ${BuildConfig.VERSION_NAME}, ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}\n")
+                exits?.let { append("CHIUSURE:\n").append(it).append("\n") }
+                Trace.read(this@MainActivity)?.let { append("ULTIMI PASSI:\n").append(it).append("\n") }
+                crash?.let { append("ERRORE:\n").append(it) }
+            }
+            ui.section("Ultimo errore").setTextColor(0xFFD32F2F.toInt())
+            ui.text(full.take(2500), 12f).apply { setBackgroundColor(0x22D32F2F); setTextIsSelectable(true) }
+            ui.button("Copia errore (incollalo in chat a Claude)") {
+                TextInserter.copyToClipboard(this, full)
                 android.widget.Toast.makeText(this, "Errore copiato", android.widget.Toast.LENGTH_SHORT).show()
             }
-            ui.button("Cancella errore") { CrashLog.clear(this); recreate() }
+            ui.button("Cancella errore") {
+                CrashLog.clear(this); Trace.clear(this); ExitReasons.markSeen(this); recreate()
+            }
         }
 
         ui.section("1. Permessi")
@@ -172,6 +183,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
         if (requestCode != REQ_IMPORT || resultCode != RESULT_OK || uri == null) return
         val m = Models.byId(prefs.modelId)
         importing = true
+        Trace.step(this, "Importazione avviata")
         modelStatus.text = "Importo il modello…"
         scope.launch {
             val msg = withContext(Dispatchers.IO) {
@@ -253,6 +265,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
 
     private fun onModelButton() {
         val m = Models.byId(prefs.modelId)
+        Trace.step(this, "Scarica premuto (${m.id})")
         if (Models.isInstalled(this, m)) Models.delete(this, m)
         else if (Models.startDownload(this, m) < 0) {
             refresh()

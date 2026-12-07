@@ -42,12 +42,14 @@ object ModelDownloader {
         if (status.running) return
         val app = context.applicationContext
         status = Status(m.id, running = true)
+        Trace.step(app, "Download: avvio thread")
         thread(name = "dettami-download") {
             val err = try { download(app, m); null } catch (t: Throwable) {
                 CrashLog.save(app, t)
                 t.message ?: t.javaClass.simpleName
             }
             status = status.copy(running = false, error = err)
+            Trace.step(app, "Download: fine, errore=$err")
             try {
                 nm(app).cancel(ID)
                 notifyDone(app, if (err != null) "Download non riuscito: apri Dettami e riprova" else "Modello pronto")
@@ -87,6 +89,7 @@ object ModelDownloader {
         var offset = if (part.exists()) part.length() else 0L
         if (offset > m.sizeBytes) { part.delete(); offset = 0 }
         if (offset == m.sizeBytes) return
+        Trace.step(app, "Download: connessione (da byte $offset)")
         val conn = (URL(m.url).openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = true
             connectTimeout = 20_000
@@ -96,6 +99,7 @@ object ModelDownloader {
         }
         try {
             val code = conn.responseCode
+            Trace.step(app, "Download: risposta $code")
             val append = code == HttpURLConnection.HTTP_PARTIAL
             if (code != HttpURLConnection.HTTP_OK && !append) throw java.io.IOException("risposta del server $code")
             if (!append) offset = 0
