@@ -74,7 +74,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
         ui.add(group)
         modelStatus = ui.text("")
         modelButton = ui.button("Scarica") { onModelButton() }
-        ui.text("Internet si usa solo per questo download, fatto dal gestore download di Android.", 13f)
+        ui.text("Internet si usa solo per questo download. Se si interrompe, riprende da dove era arrivato.", 13f)
 
         ui.section("3. Accessibilità")
         accStatus = ui.text("")
@@ -169,7 +169,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
             }
             Models.file(this, m).length() == m.sizeBytes -> verify(m)
             else -> {
-                modelStatus.text = if (progress?.failed == true) "Download non riuscito: riprova." else "Non scaricato."
+                modelStatus.text = if (progress?.failed == true) "Download non riuscito: ${progress.error}. Tocca Scarica per riprendere." else "Non scaricato."
                 modelButton.text = "Scarica (${m.sizeBytes / 1_000_000} MB, meglio con Wi-Fi)"
                 modelButton.isEnabled = true
             }

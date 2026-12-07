@@ -1,9 +1,7 @@
 package app.dettami
 
 import android.app.ActivityManager
-import android.app.DownloadManager
 import android.content.Context
-import android.net.Uri
 import android.os.Build
 import java.io.File
 import java.security.MessageDigest
@@ -57,7 +55,7 @@ object Models {
     }
 
     fun dir(context: Context): File =
-        File(context.getExternalFilesDir(null), "models").apply { mkdirs() }
+        File(context.filesDir, "models").apply { mkdirs() }
 
     fun file(context: Context, m: WhisperModel) = File(dir(context), m.fileName)
 
@@ -69,46 +67,29 @@ object Models {
     private fun verifiedMarker(context: Context, m: WhisperModel) =
         File(context.filesDir, "verified-${m.id}")
 
-    /**
-     * Il download lo esegue il DownloadManager di Android (che richiede il permesso INTERNET).
-     * Restituisce -1 se il sistema rifiuta la richiesta.
-     */
+    /** Avvia il download fatto dall'app stessa (servizio in primo piano con notifica di avanzamento). */
     fun startDownload(context: Context, m: WhisperModel): Long {
-        val target = file(context, m)
-        if (target.exists()) target.delete()
         verifiedMarker(context, m).delete()
-        val req = DownloadManager.Request(Uri.parse(m.url))
-            .setTitle("Dettami: modello ${m.id}")
-            .setDescription("Scaricamento del modello vocale (una sola volta)")
-            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-            .setDestinationUri(Uri.fromFile(target))
-            .setAllowedOverMetered(true)
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        val id = try { dm.enqueue(req) } catch (e: Exception) {
-            CrashLog.save(context, e); return -1
+        return try {
+            context.startForegroundService(
+                android.content.Intent(context, ModelDownloadService::class.java)
+                    .putExtra(ModelDownloadService.EXTRA_MODEL, m.id)
+            )
+            1
+        } catch (e: Exception) {
+            CrashLog.save(context, e); -1
         }
-        context.getSharedPreferences("dettami", Context.MODE_PRIVATE).edit()
-            .putLong("download_${m.id}", id).apply()
-        return id
     }
 
-    data class Progress(val running: Boolean, val done: Long, val total: Long, val failed: Boolean)
+    data class Progress(val running: Boolean, val done: Long, val total: Long, val failed: Boolean, val error: String?)
 
     fun downloadProgress(context: Context, m: WhisperModel): Progress? {
-        val id = context.getSharedPreferences("dettami", Context.MODE_PRIVATE)
-            .getLong("download_${m.id}", -1)
-        if (id < 0) return null
-        val dm = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        dm.query(DownloadManager.Query().setFilterById(id)).use { c ->
-            if (!c.moveToFirst()) return null
-            val status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
-            val done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR))
-            val total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES))
-            val running = status == DownloadManager.STATUS_RUNNING ||
-                status == DownloadManager.STATUS_PENDING || status == DownloadManager.STATUS_PAUSED
-            return Progress(running, done, total, status == DownloadManager.STATUS_FAILED)
-        }
+        val st = ModelDownloadService.status
+        if (st.modelId != m.id) return null
+        return Progress(st.running, st.done, m.sizeBytes, st.error != null, st.error)
     }
+
+    fun markVerified(context: Context, m: WhisperModel, hex: String) = verifiedMarker(context, m).writeText(hex)
 
     /** Controlla dimensione e SHA-256; se il file è corrotto lo elimina. Lento: chiamare fuori dal thread UI. */
     fun verify(context: Context, m: WhisperModel): Boolean {

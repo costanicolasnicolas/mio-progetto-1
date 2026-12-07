@@ -86,5 +86,6 @@ Salvare e fare push a ogni passo che compila.
 - I modelli sono fissati a un commit del repository Hugging Face e controllati con SHA-256:
   large-v3-turbo q5_0 da **574 MB**, small q5_1 da **190 MB** (dimensioni misurate).
 - Versione 1.0.1: il permesso INTERNET è stato rimesso, perché il DownloadManager rifiuta le app che non lo hanno (era la causa del crash su "Scarica"). Il codice dell'app non apre connessioni proprie.
+- Versione 1.0.2: il download lo fa l'app stessa (servizio con notifica di avanzamento, ripresa e controllo SHA-256), senza il gestore download di sistema; il modello è salvato nella memoria interna dell'app.
 - Security review: nessuna vulnerabilità sopra la soglia.
 - Guida: `GUIDA-INSTALLAZIONE.md`. Workflow di riserva: `.github/workflows/dettami-apk.yml`.
