@@ -79,7 +79,7 @@ object DictationEngine {
         if (!pendingStart) return
         pendingStart = false
         val app = appContext ?: return
-        val rec = AudioRecorder(MAX_SECONDS) { main.post { stop() } }
+        val rec = AudioRecorder(MAX_SECONDS, onAutoStop = { main.post { stop() } })
         if (!rec.start()) {
             RecordingService.end(app)
             val deliver = sink
@@ -144,6 +144,10 @@ object DictationEngine {
     private val autoStop = Runnable { stop() }
 
     @Volatile private var pendingGoogle: GoogleEngine? = null
+    private var googleRecorder: AudioRecorder? = null
+    private var googleAudio: FloatArray? = null
+    /** Livello del microfono dell'ultima dettatura vuota (per capire se il microfono era muto). */
+    @Volatile var lastMicLevel = "-"
 
     private fun startGoogle(app: Context, onResult: (Outcome) -> Unit): Boolean {
         val t0 = System.currentTimeMillis()
@@ -154,9 +158,25 @@ object DictationEngine {
             google = null
             val deliver = sink
             sink = null
+            val audio = googleAudio ?: googleRecorder?.stop()
+            googleRecorder = null; googleAudio = null
             if (text == null) {
-                setState(State.IDLE)
-                deliver?.invoke(if (error != null) Outcome.Error(error) else Outcome.Empty)
+                val speech = audio != null && audio.size > AudioRecorder.SAMPLE_RATE / 2 && rms(audio) >= 0.003f
+                lastMicLevel = if (audio == null) "nessun audio" else "livello audio %.4f".format(if (audio.isEmpty()) 0f else rms(audio))
+                if (speech && Models.isInstalled(app, Models.byId(Prefs(app).modelId))) {
+                    // Google non ha restituito niente ma l'audio c'è: lo trascrive Whisper
+                    setState(State.TRANSCRIBING)
+                    scope.launch {
+                        val o = try { process(app, audio!!) } catch (t: Throwable) { Outcome.Error("Errore: ${t.message}") }
+                        lastTimings = "Google vuoto, usato Whisper · " + lastTimings
+                        setState(State.IDLE)
+                        main.post { deliver?.invoke(o) }
+                        scheduleRelease()
+                    }
+                } else {
+                    setState(State.IDLE)
+                    deliver?.invoke(if (error != null) Outcome.Error(error) else Outcome.Empty)
+                }
                 return@GoogleEngine
             }
             scope.launch {
@@ -191,7 +211,21 @@ object DictationEngine {
         val g = pendingGoogle
         if (g == null) { beginRecording(); return }
         pendingGoogle = null
+        val app = appContext
+        if (app != null && android.os.Build.VERSION.SDK_INT >= 33) {
+            // Dettami registra e passa l'audio a Google (e lo tiene per l'eventuale ripiego su Whisper)
+            val rec = AudioRecorder(MAX_SECONDS, { main.post { stop() } }) { buf, n -> g.feed(buf, n) }
+            if (!rec.start()) {
+                RecordingService.end(app)
+                val deliver = sink
+                sink = null
+                deliver?.invoke(Outcome.Error("Microfono non disponibile (permesso o altra app in uso)"))
+                return
+            }
+            googleRecorder = rec
+        }
         if (!g.start()) {
+            googleRecorder?.stop(); googleRecorder = null
             appContext?.let { RecordingService.end(it) }
             val deliver = sink
             sink = null
@@ -212,6 +246,7 @@ object DictationEngine {
             main.removeCallbacks(autoStop)
             stopTimeMark()
             setState(State.TRANSCRIBING)
+            googleAudio = googleRecorder?.stop()
             g.stop()
             return
         }
@@ -248,6 +283,7 @@ object DictationEngine {
     fun cancel() {
         main.removeCallbacks(autoStop)
         google?.cancel(); google = null; pendingGoogle = null
+        googleRecorder?.stop(); googleRecorder = null; googleAudio = null
         watcherJob?.cancel(); chunkJob?.cancel()
         synchronized(partials) { partials.clear() }; processedUpTo = 0
         recorder?.stop(); recorder = null; sink = null; pendingStart = false

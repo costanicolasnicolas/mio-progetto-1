@@ -104,3 +104,4 @@ Salvare e fare push a ogni passo che compila.
   Whisper resta come alternativa. Tolta la riduzione del contesto (audio_ctx): dava tutta l'accelerazione della 1.1.0
   (misurato: 23,2 s senza contro 9,8 s con) ma peggiorava la precisione.
 - Versione 1.2.1: anche il motore Google parte dopo il servizio "microfono" in primo piano (in WhatsApp la 1.2.0 riceveva solo silenzio); il messaggio "Non ho sentito parole" mostra se il primo piano è stato concesso.
+- Versione 1.2.2: con la 1.2.1 il primo piano era concesso ma Google riceveva comunque silenzio (il riconoscimento gira in un processo di sistema). Ora Dettami registra e passa l'audio a Google (EXTRA_AUDIO_SOURCE, Android 13+); se Google restituisce vuoto e l'audio contiene parlato, lo stesso audio va a Whisper. Il messaggio di errore mostra il livello del microfono.

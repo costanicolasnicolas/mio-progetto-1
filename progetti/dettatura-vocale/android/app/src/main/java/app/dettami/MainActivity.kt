@@ -299,7 +299,7 @@ class MainActivity : Activity(), DictationEngine.Listener {
             testResult.text = when (outcome) {
                 is DictationEngine.Outcome.Text -> outcome.text + "\n\n(" + DictationEngine.lastTimings + ")"
                 is DictationEngine.Outcome.Error -> outcome.message
-                DictationEngine.Outcome.Empty -> "Non ho sentito parole. (microfono in primo piano: ${RecordingService.micForeground})"
+                DictationEngine.Outcome.Empty -> "Non ho sentito parole. (microfono in primo piano: ${RecordingService.micForeground} · ${DictationEngine.lastMicLevel})"
             }
         }
     }

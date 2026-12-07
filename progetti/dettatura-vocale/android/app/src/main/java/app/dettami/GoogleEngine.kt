@@ -9,6 +9,9 @@ import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.media.AudioFormat
+import android.os.ParcelFileDescriptor
+import java.io.OutputStream
 
 /**
  * Motore veloce: riconoscimento vocale di Google sul dispositivo (offline, nessun server).
@@ -27,6 +30,28 @@ class GoogleEngine(
     private var finished = false
     private var restarts = 0
 
+    /** Canale verso Google: l'audio lo registra Dettami (Android 13+), così vale il suo microfono in primo piano. */
+    @Volatile private var currentOut: OutputStream? = null
+    private val useOwnAudio = Build.VERSION.SDK_INT >= 33
+
+    /** Riceve l'audio registrato da Dettami e lo passa alla sessione di Google in corso. */
+    fun feed(buf: ShortArray, n: Int) {
+        val out = currentOut ?: return
+        val bytes = ByteArray(n * 2)
+        for (i in 0 until n) {
+            val v = buf[i].toInt()
+            bytes[2 * i] = (v and 0xFF).toByte()
+            bytes[2 * i + 1] = ((v shr 8) and 0xFF).toByte()
+        }
+        try { out.write(bytes) } catch (_: Throwable) { if (currentOut === out) currentOut = null }
+    }
+
+    private fun closeOut() {
+        val out = currentOut
+        currentOut = null
+        try { out?.close() } catch (_: Throwable) {}
+    }
+
     fun start(): Boolean {
         if (!SpeechRecognizer.isRecognitionAvailable(context)) return false
         recognizer = createRecognizer() ?: return false
@@ -38,6 +63,7 @@ class GoogleEngine(
     /** Tocco di stop: chiede a Google di chiudere la frase in corso e restituire il risultato. */
     fun stop() {
         wantStop = true
+        closeOut()   // fine dell'audio: Google chiude la frase e restituisce il risultato
         try { recognizer?.stopListening() } catch (_: Throwable) { finish(null) }
         // rete di sicurezza: se Google non risponde entro 4 s, si consegna quello che c'è
         main.postDelayed({ finish(null) }, 4000)
@@ -45,6 +71,7 @@ class GoogleEngine(
 
     fun cancel() {
         wantStop = true; finished = true
+        closeOut()
         destroy()
     }
 
@@ -72,7 +99,22 @@ class GoogleEngine(
 
     private fun listen() {
         lastPartial = ""
-        try { recognizer?.startListening(intent()) } catch (t: Throwable) {
+        try {
+            val i = intent()
+            var readSide: ParcelFileDescriptor? = null
+            if (useOwnAudio) {
+                closeOut()
+                val pipe = ParcelFileDescriptor.createPipe()
+                readSide = pipe[0]
+                i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, pipe[0])
+                i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, AudioRecorder.SAMPLE_RATE)
+                currentOut = ParcelFileDescriptor.AutoCloseOutputStream(pipe[1])
+            }
+            recognizer?.startListening(i)
+            try { readSide?.close() } catch (_: Throwable) {}
+        } catch (t: Throwable) {
             CrashLog.save(context, t); finish("Riconoscimento Google non avviato")
         }
     }
@@ -80,6 +122,7 @@ class GoogleEngine(
     private fun finish(error: String?) {
         if (finished) return
         finished = true
+        closeOut()
         if (lastPartial.isNotBlank()) pieces.add(lastPartial)
         val text = pieces.joinToString(" ").trim()
         destroy()

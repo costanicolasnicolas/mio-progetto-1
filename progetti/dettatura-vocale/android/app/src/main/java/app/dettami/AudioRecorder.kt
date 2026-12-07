@@ -13,6 +13,8 @@ import kotlin.concurrent.thread
 class AudioRecorder(
     private val maxSeconds: Int = 300,
     private val onAutoStop: () -> Unit,
+    /** Facoltativo: riceve ogni blocco di audio appena registrato (usato per passarlo a Google). */
+    private val onChunk: ((ShortArray, Int) -> Unit)? = null,
 ) {
     @Volatile private var running = false
     private var worker: Thread? = null
@@ -55,6 +57,7 @@ class AudioRecorder(
             while (running) {
                 val n = rec.read(buf, 0, buf.size)
                 if (n <= 0) continue
+                try { onChunk?.invoke(buf, n) } catch (_: Throwable) {}
                 synchronized(lock) {
                     ensureCapacity(count + n)
                     for (i in 0 until n) samples[count + i] = buf[i] / 32768f
