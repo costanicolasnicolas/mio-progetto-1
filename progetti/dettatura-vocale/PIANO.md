@@ -77,3 +77,14 @@ Salvare e fare push a ogni passo che compila.
 - **Funzioni escluse:** l'utente vuole solo l'essenziale; si aggiungono dopo, una alla volta.
 - **Quota:** piano Claude Pro con margine ampio; Opus 5.5 Medio; sessione nuova per
   risparmiare contesto.
+
+## Esito della costruzione (07/12/2026)
+- App costruita con il nome **Dettami** (pacchetto `app.dettami`, versione 1.0); codice in `android/`.
+- **Scostamento dal piano:** whisperIME usa TensorFlow Lite con i soli modelli base e small, senza large-v3-turbo.
+  Come previsto dal piano, whisper.cpp è collegato direttamente: sottomodulo git v1.9.6, licenza MIT.
+  Da whisperIME non è stato copiato codice, quindi non serve riportare il suo avviso di copyright.
+- I modelli sono fissati a un commit del repository Hugging Face e controllati con SHA-256:
+  large-v3-turbo q5_0 da **574 MB**, small q5_1 da **190 MB** (dimensioni misurate).
+- L'APK finale non ha il permesso INTERNET: il modello lo scarica il DownloadManager di sistema.
+- Security review: nessuna vulnerabilità sopra la soglia.
+- Guida: `GUIDA-INSTALLAZIONE.md`. Workflow di riserva: `.github/workflows/dettami-apk.yml`.
