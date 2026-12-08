@@ -38,7 +38,8 @@ def entry(cmd, matcher=None):
 voci = {
     "SubagentStart": [entry(f'"{w}" "{repo}/.claude/hooks/log_subagent.sh"')],
     "SubagentStop": [entry(f'"{w}" "{repo}/.claude/hooks/log_subagent.sh"')],
-    "PreToolUse": [entry(f'"{w}" python3 "{repo}/.claude/hooks/domain_allowlist.py"', "WebFetch")],
+    "PreToolUse": [entry(f'"{w}" python3 "{repo}/.claude/hooks/domain_allowlist.py"', "WebFetch"),
+                   entry(f'"{w}" python3 "{repo}/.claude/hooks/controllo_limiti.py"', "Bash")],
     "PostToolUseFailure": [entry(f'"{w}" "{repo}/.claude/hooks/log_fetch_failure.sh"', "WebFetch|WebSearch")],
 }
 for ev, nuove in voci.items():
@@ -87,5 +88,23 @@ list_sessions, leggila con list_events, riassumi e continua da lì.
 """
 open(p, "w").write(t.lstrip("\n"))
 PY
+
+# 6) Strumenti con controllo dei limiti (scelta dell'utente, 08/12/2026):
+#    Whisper (trascrizione locale), last30days (versione bloccata e controllata),
+#    skill firecrawl e trascrivi. Limiti e notifiche: hook controllo_limiti.py,
+#    soglie in strumenti/limiti.json. La chiave Firecrawl è un segreto di rete.
+command -v whisper >/dev/null 2>&1 || pip install -q openai-whisper >/dev/null 2>&1 || true
+L30="$HOME/strumenti/last30days"
+L30_SHA=7b4eb89f74979945734c6c8601ef25f78e5ce476
+[ -d "$L30" ] || git clone -q https://github.com/mvanhorn/last30days-skill.git "$L30" || true
+if [ -d "$L30" ]; then
+  (cd "$L30" && git fetch -q --depth 1 origin "$L30_SHA" && git checkout -q "$L30_SHA") || true
+  ln -sfn "$L30/skills/last30days" "$HOME/.claude/skills/last30days"
+fi
+mkdir -p "$HOME/.config/last30days"
+grep -q "^FROM_BROWSER=off" "$HOME/.config/last30days/.env" 2>/dev/null \
+  || echo "FROM_BROWSER=off" >> "$HOME/.config/last30days/.env"
+ln -sfn "$REPO/.claude/skills/firecrawl" "$HOME/.claude/skills/firecrawl"
+ln -sfn "$REPO/.claude/skills/trascrivi" "$HOME/.claude/skills/trascrivi"
 
 echo "Collegio installato: agenti collegati da $REPO, hook globali attivi."

@@ -7,3 +7,6 @@ stato/*.jsonl
 schemi/*.finalize*.json
 schemi/*.browser-check.json
 schemi/*.delivery.json
+
+# Cache Python
+__pycache__/
