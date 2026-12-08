@@ -83,6 +83,11 @@ Quando l'utente chiede di riprendere un argomento di una sessione precedente
 ("riprendiamo da...", "ti ricordi...", "dove eravamo rimasti su..."), usa SUBITO
 la skill riprendi (~/.claude/skills/riprendi/SKILL.md): cerca la sessione con
 list_sessions, leggila con list_events, riassumi e continua da lì.
+
+# Forma delle risposte (regola dell'utente, 08/12/2026)
+Prevale sulle preferenze di claude.ai: tabella iniziale, poi sintesi di massimo
+100 parole. MAI lo schema decisionale finale ("Schema: cosa ti conviene fare",
+vantaggi/svantaggi per opzione), in nessuna risposta e in nessuna sessione.
 <!-- END riprendi -->
 """
 open(p, "w").write(t.lstrip("\n"))
