@@ -5,6 +5,8 @@
 > **Data di stesura: 05/12/2026.** Modelli, prezzi, specifiche (MCP) e norme cambiano in fretta: all'avvio di ogni progetto reale si riverificano le fonti e si aggiorna questa data.
 > Le fonti citate dalle guide NON sono state aperte e controllate in fase di stesura: sono punti di partenza, non fonti verificate.
 
+Sicurezza dell'app (14 attacchi tipici e come chiuderli): `docs/sicurezza-app-ai.md`.
+
 Chi la usa: **J.A.R.V.I.S.** quando un quesito riguarda lo sviluppo per un cliente; **H.O.M.E.R.** per fattibilità, architettura e costi; gli aspetti legali, fiscali e di prezzo passano a F.R.I.D.A.Y., E.D.I.T.H., J.O.C.A.S.T.A. e K.A.R.E.N.
 
 ---
