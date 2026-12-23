@@ -2,8 +2,8 @@ package it.voxlibro.app.engine
 
 import java.io.Closeable
 
-/** Audio mono in virgola mobile, campioni fra -1 e 1. */
-class Pcm(val samples: FloatArray, val sampleRate: Int) {
+/** Audio mono in virgola mobile, campioni fra -1 e 1. [complete] è falso se il motore non ha raggiunto la fine della frase. */
+class Pcm(val samples: FloatArray, val sampleRate: Int, val complete: Boolean = true) {
     val seconds get() = samples.size / sampleRate.toFloat()
 }
 

@@ -43,6 +43,8 @@ class ExportWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         val voice = Catalog.voice(inputData.getString(VOICE)); val speed = inputData.getFloat(SPEED, 1f)
         val mp3 = inputData.getString(FORMAT) == "mp3"; val tree = Uri.parse(inputData.getString(TREE))
         val work = File(applicationContext.filesDir, "export/$id").apply { mkdirs() }
+        // Le esportazioni sono in fila una alla volta: le altre cartelle sono resti di lavori annullati.
+        work.parentFile?.listFiles()?.filter { it != work }?.forEach { it.deleteRecursively() }
         try {
             runCatching { setForeground(info("Preparazione…", 0f)) }
             val book = app.library.dao.get(bookId) ?: return@withContext fail("Il libro non è più in libreria.")
@@ -65,6 +67,8 @@ class ExportWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         } catch (e: ModelMissing) { fail(e.message!!) }
         catch (e: SecurityException) { fail("La cartella scelta non è più accessibile. Riavvia l'esportazione scegliendone un'altra.") }
         catch (e: IOException) { fail(if (applicationContext.filesDir.usableSpace < 30L shl 20) "Memoria del telefono piena." else e.message ?: "Errore di scrittura.") }
+        catch (e: SynthesisCancelled) { throw CancellationException("annullata") }
+        catch (e: Exception) { fail("Errore imprevisto: ${e.message ?: e.javaClass.simpleName}") }
 
     }
 
@@ -93,7 +97,7 @@ class ExportWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     private fun encode(raw: File, rate: Int, speed: Float, mp3: Boolean, folder: Uri, name: String, book: Book, c: Chapter) {
         // Prima su file locale (serve riscrivere l'intestazione WAV), poi copia nella cartella dell'utente.
         val tmp = File(raw.path + ".out")
-        val sonic = if (speed == 1f) null else SonicAudioProcessor().apply { setSpeed(speed); configure(AudioProcessor.AudioFormat(rate, 1, C.ENCODING_PCM_16BIT)); flush() }
+        val sonic = if (speed == 1f) null else SonicAudioProcessor().apply { setSpeed(speed); configure(AudioProcessor.AudioFormat(rate, 1, C.ENCODING_PCM_16BIT)); flush(AudioProcessor.StreamMetadata.DEFAULT) }
         val enc = if (mp3) Mp3Encoder(rate, if (rate > 32000) 128 else 96) else null
         var written = 0L
         try {

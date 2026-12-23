@@ -36,6 +36,7 @@ class DeviceTest {
     private fun pss() = Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }.totalPss / 1024
     private fun <T> ui(f: () -> T): T { var r: T? = null; ins.runOnMainSync { r = f() }; @Suppress("UNCHECKED_CAST") return r as T }
     private fun waitFor(what: String, sec: Int, f: () -> Boolean) { val end = SystemClock.elapsedRealtime() + sec * 1000L; while (!f()) { if (SystemClock.elapsedRealtime() > end) fail("Tempo scaduto: $what"); Thread.sleep(300) } }
+    private val libro = ins.context.assets.open("libro_prova.txt").reader().readText()
     private fun txt(name: String, s: String) = File(app.cacheDir, name).apply { writeText(s) }
 
     @Before fun model() { assertTrue(app.models.install(pocket)) }
@@ -43,11 +44,11 @@ class DeviceTest {
     @Test fun t1_pdf500() = runBlocking {
         PDFBoxResourceLoader.init(app)
         val f = File(app.cacheDir, "libro500.pdf")
-        if (!f.exists()) PDDocument().use { d ->
+        f.delete(); PDDocument().use { d ->
             for (p in 1..500) { val pg = PDPage(); d.addPage(pg); PDPageContentStream(d, pg).use { c ->
                 c.beginText(); c.setFont(PDType1Font.TIMES_ROMAN, 11f); c.newLineAtOffset(60f, 750f); c.showText("IL LIBRO DI PROVA"); c.newLineAtOffset(0f, -30f)
                 if (p % 50 == 1) { c.showText("Capitolo ${p / 50 + 1}"); c.newLineAtOffset(0f, -20f) }
-                repeat(28) { c.showText("Riga $it della pagina: il vento soffiava forte sul mare e nessuno osava uscire dal porto,"); c.newLineAtOffset(0f, -20f) }
+                repeat(28) { k -> c.showText("Riga $k della pagina ${it.voxlibro.app.text.ItalianNumbers.cardinal(p * 31L + k).replace("é", "e")}: il vento soffiava forte sul mare e nessuno osava uscire,"); c.newLineAtOffset(0f, -20f) }
                 c.showText("$p"); c.endText() } }
             d.save(f)
         }
@@ -60,28 +61,32 @@ class DeviceTest {
         app.library.delete(id); assertFalse(app.library.dir(id).exists())
     }
 
-    @Test fun t2_motoreEMemoria() {
-        app.speech.speak("Prova.", Catalog.voices[0], 0)
-        val text = "Era quasi mezzanotte quando Giulia sentì bussare alla porta."
-        val t = SystemClock.elapsedRealtime(); val p = app.speech.speak(text, Catalog.voices[0], 200); val dt = (SystemClock.elapsedRealtime() - t) / 1000f
-        log("Sintesi: ${p.seconds} s di audio in $dt s, PSS ${pss()} MB"); assertTrue(p.seconds in 2f..9f)
+    /** Motore nativo sul dispositivo. Senza accelerazione hardware può richiedere molti minuti. */
+    @Test fun t9_motore() {
+        val v = Catalog.voices[0]; val t = SystemClock.elapsedRealtime()
+        val p = app.speech.speak("Buonasera a tutti.", v, 0); val dt = (SystemClock.elapsedRealtime() - t) / 1000f
+        log("Sintesi: ${p.seconds} s di audio in $dt s, PSS ${pss()} MB"); assertTrue(p.seconds in 0.6f..4f)
         Wav.write(File(app.filesDir, "prova.wav"), p)
-        repeat(4) { app.speech.speak("Frase numero $it, per controllare che la memoria non cresca.", Catalog.voices[it % 3], 0) }
-        log("Dopo altre 4 frasi e 3 voci: PSS ${pss()} MB")
     }
 
     /** Lettura, cambio voce, ripresa e assenza di traffico di rete. */
     @Test fun t3_lettura() = runBlocking {
         val uid = Process.myUid(); val net0 = TrafficStats.getUidRxBytes(uid) + TrafficStats.getUidTxBytes(uid)
-        val id = app.library.importFile(txt("breve.txt", "Capitolo 1\nEra una bella mattina. Il sole splendeva sul mare calmo.\nCapitolo 2\nLa sera arrivò presto."), "breve.txt") {}
+        val id = app.library.importFile(txt("libro.txt", libro), "libro.txt") {}
         val n = ui { app.narrator }
         ui { n.setVoice(Catalog.voices[0]); n.openBook(id) }
         waitFor("avvio audio", 400) { n.now.value.playing && !n.now.value.preparing && n.now.value.positionMs > 300 }
         log("In lettura: ${n.now.value.chapters.size} capitoli, posizione ${n.now.value.positionMs} ms")
+        ins.uiAutomation.executeShellCommand("input keyevent KEYCODE_SLEEP").close()
+        val pm = app.getSystemService(android.os.PowerManager::class.java); waitFor("schermo spento", 60) { !pm.isInteractive }
+        val p0 = n.now.value.let { it.chapter * 1_000_000L + it.positionMs }; Thread.sleep(8000); val p1 = n.now.value.let { it.chapter * 1_000_000L + it.positionMs }
+        log("Schermo spento: avanzamento ${p1 - p0} ms in 8 s"); assertTrue(p1 > p0 + 2000)
         waitFor("secondo capitolo", 900) { n.now.value.chapter == 1 }
-        ui { n.setVoice(Catalog.voices[2]) }
-        waitFor("voce cambiata", 600) { n.now.value.audio?.voice?.id == Catalog.voices[2].id }
+        ui { n.setVoice(Catalog.voices[1]) }
+        waitFor("voce cambiata", 600) { n.now.value.audio?.voice?.id == Catalog.voices[1].id }
+        waitFor("lettura con la nuova voce", 300) { n.now.value.playing && !n.now.value.preparing && n.now.value.positionMs > 500 }
         ui { n.pause() }; Thread.sleep(1500)
+        ins.uiAutomation.executeShellCommand("input keyevent KEYCODE_WAKEUP").close()
         val b = app.library.dao.get(id)!!
         assertEquals("posizione salvata", 1, b.chapter); assertTrue(b.lastPlayedAt > 0)
         val net = TrafficStats.getUidRxBytes(uid) + TrafficStats.getUidTxBytes(uid) - net0
@@ -91,7 +96,7 @@ class DeviceTest {
     }
 
     @Test fun t4_esportazione() = runBlocking {
-        val id = app.library.importFile(txt("esporta.txt", "Capitolo 1\nUna frase da esportare.\nCapitolo 2\nEcco la seconda."), "esporta.txt") {}
+        val id = app.library.importFile(txt("esporta.txt", libro), "esporta.txt") {}
         val tree = DocumentsContract.buildTreeDocumentUri("it.voxlibro.app.testdocs", "root"); val out = File(app.filesDir, "testdocs").apply { deleteRecursively() }
         for (mp3 in listOf(true, false)) {
             ExportWorker.start(app, id, if (mp3) null else 0, Catalog.voices[0], if (mp3) 1f else 1.5f, mp3, tree)

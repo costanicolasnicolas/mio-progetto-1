@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -22,8 +23,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -66,7 +69,7 @@ fun PlayerScreen(back: () -> Unit) {
             ReadingText(n.audio, n.segment, prefs.textSize, Modifier.weight(1f)) { s -> n.audio?.let { nar.seekTo(it.startOf(s)); nar.play() } }
             n.error?.let { Text(it, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), color = MaterialTheme.colorScheme.error) }
             Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.large.copy(bottomStart = androidx.compose.foundation.shape.CornerSize(0.dp), bottomEnd = androidx.compose.foundation.shape.CornerSize(0.dp))) {
-                Column(Modifier.navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp)) {
+                Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Elenco dei capitoli") { sheet = Sheet.CHAPTERS }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(n.chapters.getOrNull(n.chapter)?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium)
@@ -83,7 +86,7 @@ fun PlayerScreen(back: () -> Unit) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                         IconButton({ nar.previousChapter() }) { Icon(Icons.Rounded.SkipPrevious, "Capitolo precedente", Modifier.size(28.dp)) }
                         Jump("−30", "Indietro di 30 secondi") { nar.skip(-30_000) }; Jump("−15", "Indietro di 15 secondi") { nar.skip(-15_000) }
-                        FilledIconButton({ nar.toggle() }, Modifier.size(68.dp)) { if (n.preparing) CircularProgressIndicator(Modifier.size(30.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 3.dp) else Icon(if (n.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (n.playing) "Pausa" else "Ascolta", Modifier.size(38.dp)) }
+                        FilledIconButton({ nar.toggle() }, Modifier.size(64.dp)) { if (n.preparing) CircularProgressIndicator(Modifier.size(30.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 3.dp) else Icon(if (n.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (n.playing) "Pausa" else "Ascolta", Modifier.size(38.dp)) }
                         Jump("+15", "Avanti di 15 secondi") { nar.skip(15_000) }; Jump("+30", "Avanti di 30 secondi") { nar.skip(30_000) }
                         IconButton({ nar.nextChapter() }, enabled = n.chapter < n.chapters.lastIndex) { Icon(Icons.Rounded.SkipNext, "Capitolo successivo", Modifier.size(28.dp)) }
                     }
@@ -128,7 +131,7 @@ fun PlayerScreen(back: () -> Unit) {
 fun readyVoices(): List<it.voxlibro.app.engine.Voice> { val app = app(); return Catalog.models.filter { app.models.state(it).collectAsStateWithLifecycle().value is it.voxlibro.app.engine.ModelStore.State.Ready }.let { m -> Catalog.voices.filter { v -> m.any { it.id == v.modelId } } } }
 
 @Composable
-private fun Jump(t: String, label: String, onClick: () -> Unit) { TextButton(onClick, Modifier.semantics { contentDescription = label }, contentPadding = PaddingValues(8.dp)) { Text(t, style = MaterialTheme.typography.titleMedium) } }
+private fun Jump(t: String, label: String, onClick: () -> Unit) { Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = label, role = Role.Button, onClick = onClick).semantics { contentDescription = label }, Alignment.Center) { Text(t, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium) } }
 
 /** Testo del capitolo con la frase in lettura evidenziata; toccare una frase riparte da lì. */
 @Composable
@@ -141,7 +144,7 @@ private fun ReadingText(a: it.voxlibro.app.player.ChapterAudio?, current: Int, s
     LazyColumn(modifier.fillMaxWidth(), state, contentPadding = PaddingValues(horizontal = 24.dp, vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         itemsIndexed(paragraphs) { _, r ->
             val here = current in r
-            val base by animateColorAsState(MaterialTheme.colorScheme.onSurface.copy(alpha = if (here) .72f else .48f), label = "testo")
+            val base by animateColorAsState(MaterialTheme.colorScheme.onSurface.copy(alpha = if (here) .82f else .68f), label = "testo")
             val hi = MaterialTheme.colorScheme.onSurface; val mark = MaterialTheme.colorScheme.secondaryContainer
             var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
             val starts = remember(r) { var p = 0; r.map { i -> p.also { p += a.segments[i].text.length + 1 } } }
@@ -160,7 +163,7 @@ private fun SearchSheet(book: Book, close: () -> Unit) {
     ModalBottomSheet(close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().padding(horizontal = 20.dp), placeholder = { Text("Cerca nel libro") }, leadingIcon = { Icon(Icons.Rounded.Search, null) }, singleLine = true)
         val l = hits
-        if (l != null) Text(if (l.isEmpty()) "Nessun risultato per “${q.trim()}”." else if (l.size >= 200) "Primi 200 risultati" else "${l.size} risultati", Modifier.padding(20.dp, 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (l != null) Text(if (l.isEmpty()) "Nessun risultato per “${q.trim()}”." else if (l.size >= 200) "Primi 200 risultati" else if (l.size == 1) "1 risultato" else "${l.size} risultati", Modifier.padding(20.dp, 12.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         LazyColumn { items(l.orEmpty()) { h -> ListItem({ Text(buildAnnotatedString { append(h.snippet.take(h.matchStart)); withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)) { append(h.snippet.drop(h.matchStart).take(h.matchLen)) }; append(h.snippet.drop(h.matchStart + h.matchLen)) }) }, Modifier.clickable { app.narrator.goTo(h.chapter, h.charPos, true); close() }, supportingContent = { Text(h.chapterTitle) }) } }
     }
 }

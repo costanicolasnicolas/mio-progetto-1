@@ -7,7 +7,7 @@ import re, sys, numpy as np, onnx
 from onnx import numpy_helper as nh
 from safetensors.numpy import load_file
 
-src, weights, out, cache = sys.argv[1], load_file(sys.argv[2]), sys.argv[3], int(sys.argv[4])
+src, weights, out = sys.argv[1], load_file(sys.argv[2]), sys.argv[3]
 
 DIFF = []
 
@@ -51,9 +51,9 @@ def transplant(name, prefix):
     return m
 
 m = transplant("flow_lm_main", "")
-for v in list(m.graph.input) + list(m.graph.output):       # cache KV più corta: meno RAM e meno copie
+for v in list(m.graph.input) + list(m.graph.output):       # memoria a lunghezza variabile: la sceglie l'app per ogni frase
     d = v.type.tensor_type.shape.dim
-    if len(d) == 5 and d[2].dim_value == 1000: d[2].dim_value = cache
+    if len(d) == 5 and d[2].dim_value == 1000: d[2].dim_param = "cache"
 del m.graph.value_info[:]
 onnx.save(m, f"{out}/lm_main.onnx")
 onnx.save(transplant("flow_lm_flow", ""), f"{out}/lm_flow.onnx")

@@ -54,7 +54,7 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     androidResources { noCompress += listOf("onnx", "bin", "wav", "mp3") }
     packaging { resources.excludes += setOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/DEPENDENCIES", "org/bouncycastle/pqc/**", "org/bouncycastle/x509/*.properties") }
-    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "1g"; it.testLogging { events("passed", "failed", "skipped"); showStandardStreams = true } } } }
+    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "2g"; System.getenv("MAVEN_MIRROR")?.let { m -> it.systemProperty("robolectric.dependency.repo.url", m) }; it.testLogging { events("passed", "failed", "skipped"); showStandardStreams = true } } } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     lint { abortOnError = false }
 }
@@ -89,6 +89,9 @@ dependencies {
     testImplementation("com.microsoft.onnxruntime:onnxruntime:1.23.2")
     testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test:core-ktx:1.7.0")
+    testImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.work:work-testing:2.12.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test:core-ktx:1.7.0")
     androidTestImplementation("androidx.test.ext:junit-ktx:1.3.0")

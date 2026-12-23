@@ -15,7 +15,7 @@ internal object ModelData {
                 ModelFile("giovanni.vox", 2064392L, "4f98ee8662c41309fa161d35e51e666369fecc4fdc0f8fc1e7f28e4215d62031"),
                 ModelFile("jane.vox", 3661832L, "c616701402a90f43894bc96214d5ea235d674c193269fadfb730ccefa3842c0d"),
                 ModelFile("lm_flow.onnx", 10061812L, "4566baf65e1ee5d67dd230023ea093ec490d76bdf62875d016aab548abd5cd4b"),
-                ModelFile("lm_main.onnx", 76622886L, "a52834dc721539efa9cb00935a9597527faabc2bf2e96b2723e78e2d7e23dbdf"),
+                ModelFile("lm_main.onnx", 76461427L, "c489c8395ee69e8455b516173516c62bf926284208247071d5c19244b898d119"),
                 ModelFile("michael.vox", 3563528L, "949c932d785a423635cf1e5b17428f96855d5924ca89e4026a3d6a6115f92e3b"),
                 ModelFile("stuart_bell.vox", 2531336L, "3dd8faeb1c43ef7e51fa19ee755db8605fb21b3bac2f1e3f17dc6dd1b3594aa2"),
                 ModelFile("text_conditioner.onnx", 16388344L, "b795523807b7d8bbc8caaadca458eb3810a4c160ef07b9250543c4657cdb65e3"),

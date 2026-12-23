@@ -28,7 +28,9 @@ object EngineFactory {
  * Trasforma testo in audio pronto da riprodurre: normalizza, genera, controlla la durata, rifila i silenzi.
  * Un solo motore resta in memoria; le richieste sono in coda su un unico blocco.
  */
-class Speech(private val store: ModelStore) {
+class Speech(private val load: (ModelPack) -> TtsEngine) {
+    constructor(store: ModelStore) : this({ m -> if (!store.ready(m)) throw ModelMissing(m); EngineFactory.create(m, store.dir(m)) })
+
     private val lock = ReentrantLock(true)
     private var engine: TtsEngine? = null
     private var loaded: String? = null
@@ -58,8 +60,8 @@ class Speech(private val store: ModelStore) {
             val p = e.synthesize(text, voice, seed + attempt * 7919, cancelled)
             val ratio = trimmedSeconds(p) / expected
             val lo = if (text.length < 25) 0.3 else 0.6; val hi = if (text.length < 25) 3.2 else 1.75
-            if (ratio in lo..hi) return p
-            val score = abs(ln(max(ratio, 0.01)))
+            if (p.complete && ratio in lo..hi) return p
+            val score = abs(ln(max(ratio, 0.01))) + if (p.complete) 0.0 else 1.0
             if (score < bestScore) { best = p; bestScore = score }
         }
         return best!!
@@ -92,8 +94,7 @@ class Speech(private val store: ModelStore) {
 
     private fun engineFor(m: ModelPack): TtsEngine {
         engine?.let { if (loaded == m.id) return it; it.close(); engine = null; loaded = null }
-        if (!store.ready(m)) throw ModelMissing(m)
-        return EngineFactory.create(m, store.dir(m)).also { engine = it; loaded = m.id }
+        return load(m).also { engine = it; loaded = m.id }
     }
 
     /** Libera la RAM del modello quando non serve; si ricarica da solo alla richiesta successiva. */
@@ -125,11 +126,7 @@ class AudioCache(context: Context, private val speech: Speech) {
     private val dir = File(context.cacheDir, "audio").apply { mkdirs() }
     @Volatile var limitBytes = 600L shl 20
 
-    fun file(text: String, voice: Voice, pauseMs: Int): File {
-        val m = Catalog.model(voice)
-        val h = MessageDigest.getInstance("SHA-1").digest("${m.id}|${m.version}|${voice.id}|$pauseMs|$FORMAT|$text".toByteArray())
-        return File(dir, h.joinToString("") { "%02x".format(it) } + ".wav")
-    }
+    fun file(text: String, voice: Voice, pauseMs: Int) = File(dir, key(text, voice, pauseMs))
 
     fun getOrCreate(text: String, voice: Voice, pauseMs: Int, cancelled: () -> Boolean): File {
         val f = file(text, voice, pauseMs)
@@ -153,5 +150,12 @@ class AudioCache(context: Context, private val speech: Speech) {
     fun size() = dir.listFiles()?.sumOf { it.length() } ?: 0L
     fun clear() { dir.listFiles()?.forEach { it.delete() } }
 
-    private companion object { const val FORMAT = 1 }
+    companion object {
+        private const val FORMAT = 1
+        fun key(text: String, voice: Voice, pauseMs: Int): String {
+            val m = Catalog.model(voice)
+            val h = MessageDigest.getInstance("SHA-1").digest("${m.id}|${m.version}|${voice.id}|$pauseMs|$FORMAT|$text".toByteArray())
+            return h.joinToString("") { "%02x".format(it) } + ".wav"
+        }
+    }
 }

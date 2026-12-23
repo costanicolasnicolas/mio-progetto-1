@@ -26,7 +26,7 @@ class SupertonicEngine(private val dir: File, threads: Int, private val steps: I
     private val indexer = ByteBuffer.wrap(File(dir, "unicode_indexer.bin").readBytes()).order(ByteOrder.LITTLE_ENDIAN).asIntBuffer()
 
     private fun open(name: String, threads: Int): OrtSession = OrtSession.SessionOptions().use { o ->
-        o.setIntraOpNumThreads(threads); o.setInterOpNumThreads(1); o.setCPUArenaAllocator(false); o.setMemoryPatternOptimization(false)
+        o.setIntraOpNumThreads(threads); o.setInterOpNumThreads(1); o.setCPUArenaAllocator(false); o.setMemoryPatternOptimization(false); o.addConfigEntry("session.intra_op.allow_spinning", "0")
         env.createSession(File(dir, name).path, o)
     }
 

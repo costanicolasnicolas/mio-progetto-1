@@ -38,7 +38,7 @@ Le voci Piper Miro e Dii sono escluse: licenza non commerciale. Escluse anche le
 
 - Le conversioni ONNX di Pocket TTS in circolazione contengono i **pesi di aprile 2026**: in italiano saltano parole ("Bravo Geppetto" diventava "Bravo"). I pesi ufficiali aggiornati non lo fanno. `tools/aggiorna_pocket.py` li trapianta nei grafi esistenti.
 - La compressione int8 non peggiora l'accuratezza: 9,8% contro 10,7% dei pesi pieni, differenza nel rumore di misura.
-- La memoria del modello è ridotta da 1000 a 512 passi: meno RAM e meno copie a ogni passo.
+- La memoria del modello, fissa a 1000 passi, ora si adatta alla frase (in genere 200-300): su una frase tipo il calcolo scende da 1,9 a 1,1 s a parità di voce.
 - ONNX Runtime per Android **dalla 1.30 contiene telemetria** e chiede il permesso INTERNET. L'app usa la 1.23.2.
 
 ## Possibile salto di qualità

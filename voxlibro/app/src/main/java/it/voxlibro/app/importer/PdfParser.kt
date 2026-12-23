@@ -26,11 +26,17 @@ class PdfParser(private val context: Context) : BookParser {
         catch (e: java.io.IOException) { throw ImportException("Il PDF è danneggiato o illeggibile.") }
         doc.use { d ->
             val n = d.numberOfPages
-            val stripper = PDFTextStripper().apply { sortByPosition = false; lineSeparator = "\n"; paragraphEnd = "" }
-            fun page(i: Int): String { stripper.startPage = i + 1; stripper.endPage = i + 1; return runCatching { stripper.getText(d) }.getOrDefault("") }
+            val stripper = PDFTextStripper().apply { sortByPosition = false; lineSeparator = "\n"; paragraphEnd = ""; pageEnd = FF }
+            // pdfbox riscorre tutto il documento a ogni chiamata: si leggono blocchi di pagine, separati da un form feed.
+            fun block(from: Int, to: Int): List<String> {
+                stripper.startPage = from + 1; stripper.endPage = to
+                val t = runCatching { stripper.getText(d).split(FF).dropLast(1) }.getOrDefault(emptyList())
+                if (t.size == to - from) return t
+                // Una pagina difettosa farebbe perdere il blocco: si riprova una alla volta.
+                return (from until to).map { i -> stripper.startPage = i + 1; stripper.endPage = i + 1; runCatching { stripper.getText(d).replace(FF, "") }.getOrDefault("") }
+            }
 
-            val sampleIdx = if (n <= 60) (0 until n).toList() else (0 until 60).map { it * n / 60 }
-            val sample = sampleIdx.map { page(it) }
+            val sample = if (n <= 60) block(0, n) else (0 until 5).flatMap { k -> (k * (n - BLOCK) / 4).let { block(it, it + BLOCK) } }
             if (sample.sumOf { t -> t.count { it.isLetter() } } < sample.size * 15)
                 throw ImportException("Questo PDF contiene solo immagini (scansione): il testo non è estraibile senza OCR.")
             val cleaner = PageCleaner(sample)
@@ -41,7 +47,7 @@ class PdfParser(private val context: Context) : BookParser {
                 marks.forEachIndexed { k, (title, from) ->
                     val to = marks.getOrNull(k + 1)?.second ?: n
                     val lines = ArrayList<String>()
-                    for (p in from until to) { lines += cleaner.clean(page(p)); sink.progress((p + 1f) / n) }
+                    for (p in from until to step BLOCK) { val end = minOf(to, p + BLOCK); block(p, end).forEach { lines += cleaner.clean(it) }; sink.progress(end.toFloat() / n) }
                     val text = PageCleaner.reflow(lines)
                     if (text.any { it.isLetterOrDigit() }) sink.chapterSplit(title, text)
                 }
@@ -50,10 +56,10 @@ class PdfParser(private val context: Context) : BookParser {
                     var carry = ""
                     var p = 0
                     while (p < n) {
-                        val end = minOf(n, p + 12)
+                        val end = minOf(n, p + BLOCK)
                         val lines = ArrayList<String>()
                         if (carry.isNotEmpty()) lines += carry
-                        for (i in p until end) { lines += cleaner.clean(page(i)); sink.progress((i + 1f) / n) }
+                        block(p, end).forEach { lines += cleaner.clean(it) }; sink.progress(end.toFloat() / n)
                         val ps = PageCleaner.reflow(lines).split('\n')
                         // L'ultimo paragrafo può continuare nel blocco successivo.
                         yieldAll(ps.dropLast(1)); carry = ps.lastOrNull().orEmpty()
@@ -91,4 +97,6 @@ class PdfParser(private val context: Context) : BookParser {
             ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 85, it); b.recycle() }.toByteArray()
         } }
     }.getOrNull()
+
+    private companion object { const val BLOCK = 12; const val FF = "\u000C" }
 }

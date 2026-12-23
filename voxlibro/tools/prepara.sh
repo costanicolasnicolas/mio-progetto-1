@@ -20,7 +20,7 @@ V="stuart_bell caro_davy alba charles giovanni michael azelma vera anna jane"
 for v in $V; do get $O/embeddings/$v.safetensors "$W/voci/$v.safetensors"; done
 S=$HF/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4
 for f in duration_predictor.int8.onnx text_encoder.int8.onnx vector_estimator.int8.onnx vocoder.int8.onnx unicode_indexer.bin voice.bin; do get $S/$f "$W/st3/$f"; done
-python3 tools/aggiorna_pocket.py "$W/kevin" "$W/off/model.safetensors" "$W/nuovi" 512
+python3 tools/aggiorna_pocket.py "$W/kevin" "$W/off/model.safetensors" "$W/nuovi"
 A=app/src/main/assets/models/pocket-it
 python3 tools/crea_pacchetto.py "$W/nuovi" "$W/off/tokenizer.json" "$W/kevin/bundle.json" "$W/voci" $A $V
 python3 tools/genera_catalogo.py $A "$W/st3" app/src/main/java/it/voxlibro/app/engine/ModelData.kt

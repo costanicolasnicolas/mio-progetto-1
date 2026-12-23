@@ -27,7 +27,8 @@ class PocketEngine(private val dir: File, private val voiceFile: (Voice) -> File
     private val decoder = open("decoder.onnx", threads)
     private val textEncoder = open("text_conditioner.onnx", 1)
     private val tokenizer = UnigramTokenizer(File(dir, "tokenizer.bin"))
-    private var voiceId: String? = null
+    private var voice: VoiceData? = null
+    private var stateCap = 0
     private var voiceState: List<OnnxTensor> = emptyList()
 
     private fun open(name: String, threads: Int): OrtSession = OrtSession.SessionOptions().use { o ->
@@ -35,6 +36,7 @@ class PocketEngine(private val dir: File, private val voiceFile: (Voice) -> File
         o.setInterOpNumThreads(1)
         o.setCPUArenaAllocator(false)               // lo stato cambia a ogni passo: l'arena gonfierebbe la RAM
         o.setMemoryPatternOptimization(false)
+        o.addConfigEntry("session.intra_op.allow_spinning", "0")   // niente attese attive: meno batteria
         o.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
         env.createSession(File(dir, name).path, o)
     }
@@ -43,41 +45,52 @@ class PocketEngine(private val dir: File, private val voiceFile: (Voice) -> File
     private fun tensor(b: FloatBuffer, vararg shape: Long) = OnnxTensor.createTensor(env, b, shape)
 
     /** File .vox: int32 livelli, int32 fotogrammi, poi per livello chiavi e valori in float16. */
-    private fun loadVoice(voice: Voice) {
-        if (voiceId == voice.id) return
-        voiceState.forEach { it.close() }
-        val cap = CACHE
-        val out = ArrayList<OnnxTensor>()
-        DataInputStream(voiceFile(voice).inputStream().buffered(1 shl 16)).use { d ->
+    private class VoiceData(val id: String, val frames: Int, val layers: List<FloatArray>)
+
+    private fun loadVoice(voice: Voice): VoiceData {
+        this.voice?.let { if (it.id == voice.id) return it }
+        freeState()
+        return DataInputStream(voiceFile(voice).inputStream().buffered(1 shl 16)).use { d ->
             val layers = d.readInt(); val frames = d.readInt()
-            require(layers == LAYERS && frames in 1 until cap) { "File voce non valido: ${voice.id}" }
-            val block = ByteArray(frames * HEAD * 2)
-            repeat(layers) {
-                val b = floats(2 * cap * HEAD)
-                for (kv in 0 until 2) {
-                    d.readFully(block)
-                    val s = ByteBuffer.wrap(block).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
-                    b.position(kv * cap * HEAD)
-                    for (i in 0 until frames * HEAD) b.put(halfToFloat(s.get(i)))
-                    for (i in frames * HEAD until cap * HEAD) b.put(Float.NaN)
-                }
-                b.rewind()
-                out += tensor(b, 2, 1, cap.toLong(), 16, 64)
-                out += tensor(floats(0), 0)
-                out += OnnxTensor.createTensor(env, LongBuffer.wrap(longArrayOf(frames.toLong())), longArrayOf(1))
-            }
-        }
-        voiceState = out
-        voiceId = voice.id
+            require(layers == LAYERS && frames in 1..MAX_CACHE - 250) { "File voce non valido: ${voice.id}" }
+            val block = ByteArray(2 * frames * HEAD * 2)
+            VoiceData(voice.id, frames, List(layers) {
+                d.readFully(block)
+                val s = ByteBuffer.wrap(block).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+                FloatArray(2 * frames * HEAD) { halfToFloat(s.get(it)) }
+            })
+        }.also { this.voice = it }
     }
+
+    /** Stato iniziale con la memoria lunga quanto basta alla frase: il modello la ricopia a ogni passo, quindi meno è meglio. */
+    private fun initialState(v: VoiceData, cap: Int): List<OnnxTensor> {
+        if (stateCap == cap && voiceState.isNotEmpty()) return voiceState
+        freeState()
+        voiceState = v.layers.flatMap { data ->
+            val b = floats(2 * cap * HEAD); val n = v.frames * HEAD
+            for (kv in 0 until 2) {
+                b.position(kv * cap * HEAD); b.put(data, kv * n, n)
+                while (b.position() < (kv + 1) * cap * HEAD) b.put(Float.NaN)
+            }
+            b.rewind()
+            listOf(tensor(b, 2, 1, cap.toLong(), 16, 64), tensor(floats(0), 0), OnnxTensor.createTensor(env, LongBuffer.wrap(longArrayOf(v.frames.toLong())), longArrayOf(1)))
+        }
+        stateCap = cap
+        return voiceState
+    }
+
+    private fun freeState() { voiceState.forEach { it.close() }; voiceState = emptyList(); stateCap = 0 }
 
     @Synchronized
     override fun synthesize(text: String, voice: Voice, seed: Int, cancelled: () -> Boolean): Pcm {
-        loadVoice(voice)
         val prompt = prepare(text)
+        val ids = tokenizer.encode(prompt)
+        val v = loadVoice(voice)
         val words = prompt.split(' ').size
         val tail = (if (words <= 4) 3 else 1) + 2
-        val maxFrames = minOf(prompt.length * 17 / 10 + 30, CACHE - 250)
+        val maxFrames = minOf(prompt.length * 13 / 10 + 30, MAX_CACHE - v.frames - ids.size - 2)
+        val state = initialState(v, minOf((v.frames + ids.size + maxFrames + 2 + 31) / 32 * 32, MAX_CACHE))
+        var complete = false
         val rnd = Random(seed.toLong())
         val std = sqrt(TEMPERATURE)
         val latents = ArrayList<FloatArray>(maxFrames)
@@ -88,9 +101,8 @@ class PocketEngine(private val dir: File, private val voiceFile: (Voice) -> File
         val t1 = OnnxTensor.createTensor(env, floats(1).also { it.put(0, 1f) }, longArrayOf(1, 1))
         var prev: OrtSession.Result? = null
         try {
-            val ids = tokenizer.encode(prompt)
             OnnxTensor.createTensor(env, LongBuffer.wrap(ids), longArrayOf(1, ids.size.toLong())).use { idt ->
-                textEncoder.run(mapOf("token_ids" to idt)).use { r -> prev = step(emptySeq, r.get(0) as OnnxTensor, voiceState) }
+                textEncoder.run(mapOf("token_ids" to idt)).use { r -> prev = step(emptySeq, r.get(0) as OnnxTensor, state) }
             }
             val cur = floats(32)
             for (i in 0 until 32) cur.put(i, Float.NaN)
@@ -102,13 +114,13 @@ class PocketEngine(private val dir: File, private val voiceFile: (Voice) -> File
                 old.close()
                 val r = prev!!
                 if (eos < 0 && (r.get(1) as OnnxTensor).floatBuffer.get(0) > EOS) eos = frame
-                if (eos >= 0 && frame >= eos + tail) break
+                if (eos >= 0 && frame >= eos + tail) { complete = true; break }
                 val noise = floats(32)
                 for (i in 0 until 32) noise.put(i, (rnd.nextGaussian() * std).toFloat())
                 tensor(noise, 1, 32).use { x ->
                     flow.run(mapOf("c" to r.get(0) as OnnxTensor, "s" to s0, "t" to t1, "x" to x)).use { f ->
-                        val v = (f.get(0) as OnnxTensor).floatBuffer
-                        val z = FloatArray(32) { noise.get(it) + v.get(it) }
+                        val d = (f.get(0) as OnnxTensor).floatBuffer
+                        val z = FloatArray(32) { noise.get(it) + d.get(it) }
                         latents += z
                         for (i in 0 until 32) cur.put(i, z[i])
                     }
@@ -117,7 +129,7 @@ class PocketEngine(private val dir: File, private val voiceFile: (Voice) -> File
         } finally {
             prev?.close(); emptySeq.close(); emptyText.close(); s0.close(); t1.close()
         }
-        return Pcm(decode(latents, cancelled), sampleRate)
+        return Pcm(decode(latents, cancelled), sampleRate, complete)
     }
 
     private val mainInputs = main.inputNames.toList()
@@ -184,12 +196,12 @@ class PocketEngine(private val dir: File, private val voiceFile: (Voice) -> File
 
     @Synchronized
     override fun close() {
-        voiceState.forEach { it.close() }; voiceState = emptyList(); voiceId = null
+        freeState(); voice = null
         main.close(); flow.close(); decoder.close(); textEncoder.close()
     }
 
     companion object {
-        const val CACHE = 512
+        private const val MAX_CACHE = 512
         private const val LAYERS = 6
         private const val HEAD = 16 * 64
         private const val DIM = 1024

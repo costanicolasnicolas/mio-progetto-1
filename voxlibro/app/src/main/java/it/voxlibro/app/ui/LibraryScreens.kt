@@ -94,7 +94,7 @@ fun LibraryScreen(listen: (Long) -> Unit, pick: () -> Unit) {
             LazyVerticalGrid(GridCells.Adaptive(104.dp), contentPadding = PaddingValues(20.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 items(shown, key = { it.id }) { b ->
                     Column(Modifier.combinedClickable(onLongClick = { menu = b }, onLongClickLabel = "Opzioni") { listen(b.id) }) {
-                        BoxWithConstraints { Cover(b, maxWidth); IconButton({ menu = b }, Modifier.align(Alignment.TopEnd).padding(4.dp).size(32.dp), colors = IconButtonDefaults.iconButtonColors(MaterialTheme.colorScheme.scrim.copy(alpha = .45f), androidx.compose.ui.graphics.Color.White)) { Icon(Icons.Rounded.MoreVert, "Opzioni di ${b.title}", Modifier.size(18.dp)) } }
+                        BoxWithConstraints { Cover(b, maxWidth); IconButton({ menu = b }, Modifier.align(Alignment.BottomEnd).padding(4.dp).size(36.dp), colors = IconButtonDefaults.iconButtonColors(MaterialTheme.colorScheme.scrim.copy(alpha = .45f), androidx.compose.ui.graphics.Color.White)) { Icon(Icons.Rounded.MoreVert, "Opzioni di ${b.title}", Modifier.size(18.dp)) } }
                         if (b.readChars > 0 || b.finished) LinearProgressIndicator({ b.progress }, Modifier.fillMaxWidth().padding(top = 6.dp), color = MaterialTheme.colorScheme.secondary)
                         Text(b.title, Modifier.padding(top = 6.dp), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
                         Text(left(b), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
