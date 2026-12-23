@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Solo per scaricare i modelli vocali. La variante "completa" non ha questo permesso. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

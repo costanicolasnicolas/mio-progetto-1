@@ -1,0 +1,13 @@
+.gradle/
+build/
+.cxx/
+.idea/
+.kotlin/
+local.properties
+keystore.properties
+*.jks
+*.apk
+# Scaricati da tools/prepara.sh con verifica SHA-256
+app/src/main/assets/models/
+app/src/main/jniLibs/
+app/src/main/cpp/lame/
