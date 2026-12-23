@@ -2,7 +2,7 @@
 
 Tre ambienti:
 
-- **PC**: test JVM e Robolectric, con modelli e voce veri. 28 su 28 superati.
+- **PC**: test JVM e Robolectric, con modelli e voce veri. 28 su 28 superati, più 2 della variante `rete`.
 - **Android 11 emulato** senza accelerazione hardware: funziona come un telefono ma è decine o centinaia di volte più lento. I tempi non sono indicativi.
 - **Telefono fisico: nessuna prova.** Non era disponibile.
 
@@ -24,6 +24,8 @@ Tre ambienti:
 | 12 | Stabilità prolungata | **non eseguito** | Serve un telefono reale |
 
 La build di rilascio (ottimizzata con R8) è stata provata su Android emulato in versione x86_64: avvio, installazione delle voci, importazione di un PDF, apertura del lettore. L'APK consegnato contiene lo stesso codice con le sole librerie arm64, mai eseguite.
+
+Variante `rete` (PC): download reale di Supertonic interrotto e ripreso, controllo SHA-256, tre voci comprese correttamente dal trascrittore, rimozione, blocco in modalità solo offline.
 
 Altre prove superate: collegamento al servizio come Android Auto (elenco libri, tracce, comandi), 14 frasi su 14 lette per intero secondo il trascrittore, percorso completo dell'interfaccia in chiaro e scuro, impronte SHA-256 dei modelli, tokenizer identico all'originale.
 
