@@ -1,12 +1,14 @@
 package it.voxlibro.app
 
-import android.content.Intent
+import android.content.ComponentName
 import android.net.TrafficStats
 import android.os.Debug
 import android.os.Process
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.util.Log
+import androidx.media3.session.MediaBrowser
+import androidx.media3.session.SessionToken
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -19,12 +21,14 @@ import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import it.voxlibro.app.engine.*
 import it.voxlibro.app.export.ExportWorker
+import it.voxlibro.app.player.PlaybackService
 import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 /** Prove sul dispositivo. I tempi dipendono dal telefono; su emulatore senza accelerazione sono molto più lunghi. */
 @RunWith(AndroidJUnit4::class)
@@ -109,4 +113,25 @@ class DeviceTest {
         assertEquals("ID3", files.first { it.extension == "mp3" }.inputStream().use { i -> ByteArray(3).also { i.read(it) } }.decodeToString())
         app.library.delete(id)
     }
+
+    /** Stesso percorso di Android Auto e del blocco schermo: collegamento al servizio, libreria, comandi. */
+    @Test fun t5_servizio() = runBlocking {
+        val id = app.library.importFile(txt("faro.txt", libro), "Il faro.txt") {}
+        val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
+        val b = ui { MediaBrowser.Builder(app, token).buildAsync() }.get(240, TimeUnit.SECONDS)
+        val root = ui { b.getLibraryRoot(null) }.get(60, TimeUnit.SECONDS).value!!
+        val books = ui { b.getChildren(root.mediaId, 0, 50, null) }.get(60, TimeUnit.SECONDS).value!!
+        val item = books.first { it.mediaId == "book:$id" }; log("Android Auto vede ${books.size} libri: ${item.mediaMetadata.title}")
+        ui { b.setMediaItem(item); b.prepare(); b.play() }
+        waitFor("riproduzione dal servizio", 200) { ui { b.isPlaying && b.currentPosition > 300 } }
+        waitFor("servizio in primo piano", 60) { shell("dumpsys activity services it.voxlibro.app/.player.PlaybackService").contains("isForeground=true") }
+        log("In primo piano; capitolo ${ui { b.mediaMetadata.title }} di ${ui { b.mediaMetadata.albumTitle }}, ${ui { b.mediaItemCount }} tracce, durata ${ui { b.duration }} ms")
+        assertEquals("libro giusto", "Il faro", ui { b.mediaMetadata.albumTitle.toString() })
+        ui { b.seekToNextMediaItem() }; waitFor("traccia successiva", 60) { ui { b.currentMediaItemIndex == 1 } }
+        ui { b.seekBack() }; ui { b.setPlaybackSpeed(1.5f) }; waitFor("velocita", 30) { app.narrator.now.value.speed == 1.5f }
+        ui { b.pause() }; waitFor("pausa", 30) { !app.narrator.now.value.playing }
+        ui { app.narrator.setSpeed(1f); b.release(); app.narrator.closeIf(id) }; app.library.delete(id)
+    }
+
+    private fun shell(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(ins.uiAutomation.executeShellCommand(c)).bufferedReader().use { it.readText() }
 }

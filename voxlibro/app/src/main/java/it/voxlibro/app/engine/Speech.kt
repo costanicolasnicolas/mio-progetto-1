@@ -154,7 +154,7 @@ class AudioCache(context: Context, private val speech: Speech) {
         private const val FORMAT = 1
         fun key(text: String, voice: Voice, pauseMs: Int): String {
             val m = Catalog.model(voice)
-            val h = MessageDigest.getInstance("SHA-1").digest("${m.id}|${m.version}|${voice.id}|$pauseMs|$FORMAT|$text".toByteArray())
+            val h = MessageDigest.getInstance("SHA-1").digest("${m.id}|${m.stamp}|${voice.id}|$pauseMs|$FORMAT|$text".toByteArray())
             return h.joinToString("") { "%02x".format(it) } + ".wav"
         }
     }

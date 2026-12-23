@@ -47,7 +47,8 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
-            ndk { abiFilters += "arm64-v8a" }
+            // -Pemulatore aggiunge x86_64, solo per provare la build di rilascio su un emulatore.
+            ndk { abiFilters += if (providers.gradleProperty("emulatore").isPresent) listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a") }
         }
         debug { ndk { abiFilters += listOf("arm64-v8a", "x86_64") } }
     }

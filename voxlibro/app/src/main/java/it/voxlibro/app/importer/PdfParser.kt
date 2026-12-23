@@ -8,6 +8,8 @@ import android.os.ParcelFileDescriptor
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
 import com.tom_roush.pdfbox.pdmodel.interactive.documentnavigation.outline.PDOutlineItem
 import com.tom_roush.pdfbox.text.PDFTextStripper
@@ -26,7 +28,7 @@ class PdfParser(private val context: Context) : BookParser {
         catch (e: java.io.IOException) { throw ImportException("Il PDF è danneggiato o illeggibile.") }
         doc.use { d ->
             val n = d.numberOfPages
-            val stripper = PDFTextStripper().apply { sortByPosition = false; lineSeparator = "\n"; paragraphEnd = ""; pageEnd = FF }
+            val stripper = FastStripper().apply { sortByPosition = false; lineSeparator = "\n"; paragraphEnd = ""; pageEnd = FF }
             // pdfbox riscorre tutto il documento a ogni chiamata: si leggono blocchi di pagine, separati da un form feed.
             fun block(from: Int, to: Int): List<String> {
                 stripper.startPage = from + 1; stripper.endPage = to
@@ -99,4 +101,26 @@ class PdfParser(private val context: Context) : BookParser {
     }.getOrNull()
 
     private companion object { const val BLOCK = 12; const val FF = "\u000C" }
+}
+
+/**
+ * pdfbox chiede le dimensioni della pagina a ogni carattere e ogni volta le riconverte da BigDecimal, operazione molto
+ * lenta su Android. Qui i valori si calcolano una volta per pagina.
+ */
+private class FastStripper : PDFTextStripper() {
+    override fun processPage(page: PDPage) = super.processPage(object : PDPage(page.cosObject) {
+        private val box = FastRect(page.cropBox)
+        override fun getCropBox(): PDRectangle = box
+        override fun getResources() = page.resources      // conserva la cache dei caratteri del documento
+    })
+}
+
+private class FastRect(r: PDRectangle) : PDRectangle(r.lowerLeftX, r.lowerLeftY, r.width, r.height) {
+    private val x0 = r.lowerLeftX; private val y0 = r.lowerLeftY; private val x1 = r.upperRightX; private val y1 = r.upperRightY
+    override fun getLowerLeftX() = x0
+    override fun getLowerLeftY() = y0
+    override fun getUpperRightX() = x1
+    override fun getUpperRightY() = y1
+    override fun getWidth() = x1 - x0
+    override fun getHeight() = y1 - y0
 }

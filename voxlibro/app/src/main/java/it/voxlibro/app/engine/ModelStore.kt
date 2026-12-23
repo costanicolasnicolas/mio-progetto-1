@@ -21,7 +21,7 @@ class ModelStore(private val context: Context) {
     private val states = Catalog.models.associate { it.id to MutableStateFlow<State>(if (marker(it).exists()) State.Ready else State.Missing) }
 
     fun dir(m: ModelPack) = File(root, m.id)
-    private fun marker(m: ModelPack) = File(dir(m), ".ok-${m.version}")
+    private fun marker(m: ModelPack) = File(dir(m), ".ok-${m.stamp}")
     fun state(m: ModelPack): StateFlow<State> = states.getValue(m.id)
     fun ready(m: ModelPack) = states.getValue(m.id).value is State.Ready
     fun size(m: ModelPack) = dir(m).walk().filter { it.isFile }.sumOf { it.length() }

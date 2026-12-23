@@ -3,7 +3,7 @@ package it.voxlibro.app.engine
 // Generato da tools/genera_catalogo.py: non modificare a mano.
 internal object ModelData {
     val packs = listOf(
-        ModelPack("pocket-it", 1, "Narratore", EngineKind.POCKET, "Alta qualità. Pocket TTS italiano, 24 kHz.", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/",
+        ModelPack("pocket-it", "Narratore", EngineKind.POCKET, "Alta qualità. Pocket TTS italiano, 24 kHz.", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/",
             "Pocket TTS di Kyutai (pesi ufficiali 2026), grafi ONNX di KevinAHM. Convertito e compresso in int8 per VoxLibro.", listOf(
                 ModelFile("alba.vox", 3121160L, "e5ca5cfa556e39fb136cb05e776960866c49b02640d1b4257e62b8c4aa0c80e1"),
                 ModelFile("anna.vox", 3809288L, "8d0202ac582c2d62af343382b52af7e3187fa8c8cb39a0d9cb0d7e44aeafa83f"),
@@ -22,7 +22,7 @@ internal object ModelData {
                 ModelFile("tokenizer.bin", 48254L, "bdfadbdf2b53503a69392297fe6221ef17590f4c0ce022e6bf6ec8a09c40f858"),
                 ModelFile("vera.vox", 3342344L, "0e0aa193b575938faad151ba9ba2edeb4a0a2d2acc503ac248df270993150f14"),
             )),
-        ModelPack("supertonic-3", 1, "Veloce", EngineKind.SUPERTONIC, "Più rapido, per telefoni meno potenti. Supertonic 3, 44 kHz.", "OpenRAIL-M", "https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE",
+        ModelPack("supertonic-3", "Veloce", EngineKind.SUPERTONIC, "Più rapido, per telefoni meno potenti. Supertonic 3, 44 kHz.", "OpenRAIL-M", "https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE",
             "Supertonic 3 di Supertone Inc., conversione int8 di k2-fsa. Uso soggetto alle restrizioni dell'allegato A della licenza.", listOf(
                 ModelFile("duration_predictor.onnx", 3700147L, "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db", "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/duration_predictor.int8.onnx"),
                 ModelFile("text_encoder.onnx", 36416150L, "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff", "https://huggingface.co/csukuangfj2/sherpa-onnx-supertonic-3-tts-int8-2026-05-11/resolve/cca5a0e6c96e1d2c720986bf7e75fcc81dee3ae4/text_encoder.int8.onnx"),

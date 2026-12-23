@@ -27,6 +27,8 @@ class Library(private val context: Context, val dao: BookDao) {
         try {
             (context.contentResolver.openInputStream(uri) ?: throw ImportException("Il file non è accessibile.")).use { i -> tmp.outputStream().use { i.copyTo(it) } }
             importFile(tmp, name, onProgress)
+        } catch (e: java.io.FileNotFoundException) { throw ImportException("Il file non è accessibile o è stato spostato.")
+        } catch (e: java.io.IOException) { throw ImportException(if (context.cacheDir.usableSpace < 20L shl 20) "Memoria del telefono piena." else "Lettura del file interrotta.")
         } finally { tmp.delete() }
     }
 

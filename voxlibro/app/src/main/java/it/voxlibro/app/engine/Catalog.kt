@@ -5,9 +5,13 @@ enum class EngineKind { POCKET, SUPERTONIC }
 data class ModelFile(val name: String, val size: Long, val sha256: String, val url: String? = null)
 
 data class ModelPack(
-    val id: String, val version: Int, val name: String, val engine: EngineKind, val summary: String,
+    val id: String, val name: String, val engine: EngineKind, val summary: String,
     val license: String, val licenseUrl: String, val credit: String, val files: List<ModelFile>,
-) { val bytes = files.sumOf { it.size } }
+) {
+    val bytes = files.sumOf { it.size }
+    /** Impronta dell'insieme dei file: se un modello cambia, installazione e cache audio vecchie decadono da sole. */
+    val stamp = files.joinToString("") { it.sha256 }.hashCode().toUInt().toString(16)
+}
 
 data class Voice(
     val id: String, val name: String, val female: Boolean, val tags: List<String>, val description: String,

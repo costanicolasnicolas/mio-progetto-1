@@ -94,6 +94,12 @@ class UiTest {
         c.onNodeWithText("1x").performScrollTo().performClick(); wait("velocita") { text("Volume della voce") }; shot("13-velocita"); c.onNodeWithText("1,5x").performClick(); wait("1,5x") { app.narrator.now.value.speed == 1.5f }
     }
 
+    @Test fun fileInaccessibile() {
+        ImportCenter.start(app, listOf(android.net.Uri.parse("file:///non/esiste.pdf")))
+        wait("messaggio di errore") { text("Importazione non riuscita") }
+        c.onNodeWithText("Chiudi").performClick(); wait("chiuso") { !text("Importazione non riuscita") }
+    }
+
     @Test fun ricercaEdEsportazione() {
         assertTrue(app.models.install(Catalog.models.first()))
         runBlocking { app.library.importFile(File("src/test/resources/libro_prova.txt"), "Il faro.txt") {} }

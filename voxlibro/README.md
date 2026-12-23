@@ -8,6 +8,8 @@ Gratuita, senza pubblicità, account, telemetria o limiti.
 | `offline` (predefinita) | permesso assente: è Android a impedire le connessioni | 10 voci Pocket TTS incluse nell'APK |
 | `rete` | solo per scaricare modelli, su richiesta | le stesse 10, più 3 voci Supertonic scaricabili |
 
+![Lettore](docs/schermate/09-lettore.png) ![Voci](docs/schermate/04-voci.png)
+
 Requisiti: Android 8 o successivo, processore a 64 bit (arm64).
 
 ## Compilare

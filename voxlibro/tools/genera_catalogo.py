@@ -18,9 +18,9 @@ P = [
 ]
 S = [(0, "Sara", 1, "Femminile, timbro pulito a 44 kHz."), (2, "Elena", 1, "Femminile, lettura scorrevole."), (6, "Marco", 0, "Maschile grave. Può sbagliare alcune pronunce.")]
 o = ["package it.voxlibro.app.engine", "", "// Generato da tools/genera_catalogo.py: non modificare a mano.", "internal object ModelData {", "    val packs = listOf(",
- '        ModelPack("pocket-it", 1, "Narratore", EngineKind.POCKET, "Alta qualità. Pocket TTS italiano, 24 kHz.", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/",', '            "Pocket TTS di Kyutai (pesi ufficiali 2026), grafi ONNX di KevinAHM. Convertito e compresso in int8 per VoxLibro.", listOf(']
+ '        ModelPack("pocket-it", "Narratore", EngineKind.POCKET, "Alta qualità. Pocket TTS italiano, 24 kHz.", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/",', '            "Pocket TTS di Kyutai (pesi ufficiali 2026), grafi ONNX di KevinAHM. Convertito e compresso in int8 per VoxLibro.", listOf(']
 o += [f(pk, n) for n in sorted(os.listdir(pk))]
-o += ["            )),", '        ModelPack("supertonic-3", 1, "Veloce", EngineKind.SUPERTONIC, "Più rapido, per telefoni meno potenti. Supertonic 3, 44 kHz.", "OpenRAIL-M", "https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE",', '            "Supertonic 3 di Supertone Inc., conversione int8 di k2-fsa. Uso soggetto alle restrizioni dell\'allegato A della licenza.", listOf(']
+o += ["            )),", '        ModelPack("supertonic-3", "Veloce", EngineKind.SUPERTONIC, "Più rapido, per telefoni meno potenti. Supertonic 3, 44 kHz.", "OpenRAIL-M", "https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE",', '            "Supertonic 3 di Supertone Inc., conversione int8 di k2-fsa. Uso soggetto alle restrizioni dell\'allegato A della licenza.", listOf(']
 for n in ("duration_predictor", "text_encoder", "vector_estimator", "vocoder"): o.append(f(st, n + ".onnx", n + ".int8.onnx", REV + n + ".int8.onnx"))
 for n in ("unicode_indexer.bin", "voice.bin"): o.append(f(st, n, None, REV + n))
 o += ["            )),", "    )", "", "    val voices = listOf("]

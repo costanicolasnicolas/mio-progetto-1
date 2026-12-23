@@ -50,7 +50,8 @@ object ImportCenter {
                 status.value = Status(label, 0f)
                 try { app.library.import(u) { f -> status.value = Status(label, f) } }
                 catch (e: ImportException) { status.value = Status(label, 0f, e.message); return@launch }
-                catch (e: SecurityException) { status.value = Status(label, 0f, "Il file non è accessibile."); return@launch }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { status.value = Status(label, 0f, "Il file non è accessibile."); return@launch }
             }
             status.value = null
         }

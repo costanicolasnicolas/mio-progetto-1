@@ -22,6 +22,7 @@ import it.voxlibro.app.text.Segmenter
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.guava.future
 import java.util.concurrent.ConcurrentHashMap
 
 data class NowPlaying(
@@ -55,6 +56,8 @@ class Narrator(private val app: App) {
     private var chapter = 0
     private var audio: ChapterAudio? = null
     private var loading: Job? = null
+    /** Volontà dell'utente durante un caricamento: play o pausa premuti nel frattempo valgono alla fine. */
+    private var wantPlay = false
     private var prefetch: Job? = null
     private var error: String? = null
     private var sleepAt = 0L
@@ -97,41 +100,43 @@ class Narrator(private val app: App) {
         if (same) { if (play) play(); return }
         save()
         loading?.cancel()
+        wantPlay = play
         loading = app.scope.launch {
             val b = app.library.dao.get(id) ?: return@launch
             val list = app.library.dao.chapters(id)
             if (list.isEmpty()) return@launch
             if (book?.id != id) { historyId = 0; listened = 0 }
             book = b; chapters = list; error = null
-            if (chapterIdx != null) load(chapterIdx, charPos, 0, play)
-            else if (b.finished) load(0, 0, 0, play)
-            else load(b.chapter, b.charPos, b.offsetMs, play)
+            if (chapterIdx != null) load(chapterIdx, charPos, 0)
+            else if (b.finished) load(0, 0, 0)
+            else load(b.chapter, b.charPos, b.offsetMs)
         }
     }
 
-    private suspend fun load(idx: Int, charPos: Int, offsetMs: Long, play: Boolean) {
+    private suspend fun load(idx: Int, charPos: Int, offsetMs: Long) {
         val b = book ?: return
         val voice = Catalog.voice(app.settings.now.voiceId)
         val i = idx.coerceIn(chapters.indices)
         val ch = withContext(Dispatchers.IO) { ChapterAudio(Segmenter.segment(app.library.chapterText(b.id, i)), voice) }
-        if (ch.segments.isEmpty()) { if (i < chapters.lastIndex) load(i + 1, 0, 0, play); return }
+        if (ch.segments.isEmpty()) { if (i < chapters.lastIndex) load(i + 1, 0, 0); return }
         chapter = i; audio = ch
         open.clear(); open[ch.key] = ch
         val seg = ch.segments.indexOfLast { it.start <= charPos }.coerceAtLeast(0)
         exo.setMediaSources(ch.segments.map { sources.createMediaSource(MediaItem.fromUri(Uri.parse("vox://${ch.key}/${it.index}"))) }, seg, offsetMs)
-        exo.playWhenReady = play
+        exo.playWhenReady = wantPlay
         exo.prepare()
         save(); publish()
     }
 
     fun play() {
+        if (loading?.isActive == true) { wantPlay = true; return }
         if (audio == null) { book?.let { openBook(it.id) }; return }
         error = null
         if (exo.playbackState == Player.STATE_IDLE) exo.prepare()
         exo.play(); publish()
     }
 
-    fun pause() = exo.pause()
+    fun pause() { wantPlay = false; exo.pause() }
     fun toggle() = if (exo.playWhenReady && error == null) pause() else play()
     fun stop() { save(); exo.pause() }
 
@@ -147,7 +152,7 @@ class Narrator(private val app: App) {
         val t = position() + deltaMs
         when {
             t >= a.totalMs && chapter < chapters.lastIndex -> goTo(chapter + 1)
-            t < 0 && chapter > 0 -> { val left = -t; val play = exo.playWhenReady; loading?.cancel(); loading = app.scope.launch { load(chapter - 1, 0, 0, false); audio?.let { seekTo((it.totalMs - left).coerceAtLeast(0)) }; if (play) exo.play() } }
+            t < 0 && chapter > 0 -> { val left = -t; val play = exo.playWhenReady; loading?.cancel(); loading = app.scope.launch { wantPlay = false; load(chapter - 1, 0, 0); audio?.let { seekTo((it.totalMs - left).coerceAtLeast(0)) }; if (play) exo.play() } }
             else -> seekTo(t)
         }
     }
@@ -162,7 +167,7 @@ class Narrator(private val app: App) {
     fun setVoice(v: Voice) {
         app.settings.update { it.copy(voiceId = v.id) }
         val a = audio
-        if (a != null && a.voice.id != v.id) { val pos = a.segments[segment()].start; val play = exo.playWhenReady; error = null; loading?.cancel(); loading = app.scope.launch { load(chapter, pos, 0, play) } } else publish()
+        if (a != null && a.voice.id != v.id) { val pos = a.segments[segment()].start; val play = exo.playWhenReady; error = null; loading?.cancel(); wantPlay = play; loading = app.scope.launch { load(chapter, pos, 0) } } else publish()
     }
 
     fun sleepIn(minutes: Int?) { sleepAtEnd = false; sleepAt = if (minutes == null) 0 else SystemClock.elapsedRealtime() + minutes * 60_000L; exo.volume = app.settings.now.volume; publish() }
@@ -297,8 +302,10 @@ class Narrator(private val app: App) {
             return done
         }
         override fun handleSetMediaItems(items: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long): ListenableFuture<*> {
-            items.firstOrNull()?.mediaId?.removePrefix("book:")?.toLongOrNull()?.let { openBook(it) }
-            return done
+            items.firstOrNull()?.mediaId?.removePrefix("book:")?.toLongOrNull()?.let { openBook(it, play = exo.playWhenReady) }
+            // Finché il libro non è aperto il sistema vede già il titolo scelto e non riprende per errore l'ultimo ascoltato.
+            val job = loading
+            return if (job?.isActive == true) app.scope.future { job.join() } else done
         }
     }
 }

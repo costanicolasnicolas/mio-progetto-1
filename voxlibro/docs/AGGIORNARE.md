@@ -17,7 +17,7 @@ Se cambiano le tabelle in `Db.kt`, aumenta la versione del database e scrivi una
 ## Nuovi modelli
 
 1. Aggiorna i percorsi in `tools/prepara.sh` e rieseguilo in una cartella vuota.
-2. In `tools/genera_catalogo.py` aumenta il numero di versione del modello: l'app reinstallerà i file e scarterà l'audio in cache.
+2. Il catalogo si rigenera con le nuove impronte: l'app reinstalla da sola i file cambiati e scarta l'audio in cache.
 3. Riesegui i test e **ascolta** i campioni.
 
 ## Librerie
